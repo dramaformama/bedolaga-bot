@@ -905,6 +905,32 @@ async def _send_pinned_message(
         )
 
 
+CABINET_ENTRY_MAIN_MENU_CALLBACK = 'cabinet_entry_main_menu'
+
+
+async def send_main_menu_from_cabinet_entry(
+    callback: types.CallbackQuery, state: FSMContext, db_user: User, db: AsyncSession
+) -> None:
+    """«Главное меню» под входом в ЛК: присылает меню новым сообщением, как /start.
+
+    В отличие от ``back_to_menu`` сообщение «Вход в личный кабинет» не
+    перезаписывается, а остаётся в чате.
+    """
+    if db_user is None:
+        await callback.answer()
+        return
+
+    from app.handlers.menu import build_main_menu_keyboard
+
+    await state.clear()
+    texts = get_texts(db_user.language)
+    keyboard = await build_main_menu_keyboard(db_user, db)
+    if not await try_answer_rich_main_menu(callback.message, db_user, texts, db, keyboard):
+        menu_text = await get_main_menu_text(db_user, texts, db)
+        await answer_menu_with_media(callback.message, menu_text, keyboard, db)
+    await callback.answer()
+
+
 async def _send_cabinet_entry_after_registration(
     bot: Bot,
     answer: Callable[..., Any],
@@ -922,21 +948,51 @@ async def _send_cabinet_entry_after_registration(
     if not settings.is_cabinet_mode():
         return False
 
-    from app.utils.miniapp_buttons import build_cabinet_url
+    from app.utils.button_styles_cache import get_cached_button_styles
+    from app.utils.miniapp_buttons import (
+        CALLBACK_TO_CABINET_STYLE,
+        _resolve_style,
+        build_cabinet_url,
+        strip_leading_emoji,
+    )
 
     url = build_cabinet_url('/')
     if not url:
         return False
 
     texts = get_texts(user.language)
+
+    # Кнопка как «Личный кабинет» (раздел home) в главном меню: подпись, цвет
+    # и кастомный emoji берутся из настроек кнопок в админке.
+    home_cfg = get_cached_button_styles().get('home', {})
+    button_text = home_cfg.get('labels', {}).get(user.language, '') or texts.t('MENU_PROFILE', '👤 Личный кабинет')
+    if home_cfg.get('style'):
+        button_style = _resolve_style(home_cfg['style'])
+    else:
+        button_style = _resolve_style((settings.CABINET_BUTTON_STYLE or '').strip()) or _resolve_style(
+            CALLBACK_TO_CABINET_STYLE.get('menu_profile_unavailable')
+        )
+    button_emoji = home_cfg.get('icon_custom_emoji_id') or None
+    if button_emoji:
+        # иначе Telegram нарисует две иконки: кастомную и юникодную из текста
+        button_text = strip_leading_emoji(button_text)
+
     keyboard = types.InlineKeyboardMarkup(
         inline_keyboard=[
             [
                 types.InlineKeyboardButton(
-                    text=texts.t('CABINET_ENTRY_BUTTON', '👤 Личный кабинет'),
+                    text=button_text,
                     web_app=types.WebAppInfo(url=url),
+                    style=button_style,
+                    icon_custom_emoji_id=button_emoji,
                 )
-            ]
+            ],
+            [
+                types.InlineKeyboardButton(
+                    text=texts.t('MAIN_MENU_BUTTON', '🏠 Главное меню'),
+                    callback_data=CABINET_ENTRY_MAIN_MENU_CALLBACK,
+                )
+            ],
         ]
     )
     text = texts.t(
@@ -3459,6 +3515,8 @@ def register_handlers(dp: Dispatcher):
 
     dp.message.register(cmd_start, Command('start'))
     logger.debug('Зарегистрирован cmd_start')
+
+    dp.callback_query.register(send_main_menu_from_cabinet_entry, F.data == CABINET_ENTRY_MAIN_MENU_CALLBACK)
 
     dp.callback_query.register(
         process_rules_accept,

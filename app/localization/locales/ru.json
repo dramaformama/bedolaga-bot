@@ -1416,7 +1416,6 @@
   "PERIOD_60_DAYS": "📅 60 дней - {settings.format_price(settings.PRICE_60_DAYS)}",
   "PERIOD_90_DAYS": "📅 90 дней - {settings.format_price(settings.PRICE_90_DAYS)}",
   "POST_REGISTRATION_TRIAL_BUTTON": "🚀 Подключиться бесплатно 🚀",
-  "CABINET_ENTRY_BUTTON": "👤 Личный кабинет",
   "CABINET_ENTRY_TEXT": "<b>Вход в личный кабинет</b>\n\nПодписка, подключение и оплата — всё внутри кабинета. Нажмите кнопку ниже.",
   "PRIVACY_POLICY_EMPTY_ALERT": "Политика конфиденциальности ещё не заполнена.",
   "PRIVACY_POLICY_HEADER": "🛡️ <b>Политика конфиденциальности</b>",
