@@ -905,6 +905,59 @@ async def _send_pinned_message(
         )
 
 
+async def _send_cabinet_entry_after_registration(
+    bot: Bot,
+    answer: Callable[..., Any],
+    db: AsyncSession,
+    user,
+    pinned_message: PinnedMessage | None,
+) -> bool:
+    """Cabinet-режим: вместо приветствия с кнопками бота — одно сообщение «Вход в личный кабинет».
+
+    Всё управление в cabinet-режиме живёт в мини-аппе, поэтому после регистрации
+    (реф. код, подписка на канал) пользователь получает только кнопку ЛК.
+    Возвращает False, если режим не cabinet или URL мини-аппа не задан —
+    тогда вызывающий код показывает обычное приветствие.
+    """
+    if not settings.is_cabinet_mode():
+        return False
+
+    from app.utils.miniapp_buttons import build_cabinet_url
+
+    url = build_cabinet_url('/')
+    if not url:
+        return False
+
+    texts = get_texts(user.language)
+    keyboard = types.InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                types.InlineKeyboardButton(
+                    text=texts.t('CABINET_ENTRY_BUTTON', '👤 Личный кабинет'),
+                    web_app=types.WebAppInfo(url=url),
+                )
+            ]
+        ]
+    )
+    text = texts.t(
+        'CABINET_ENTRY_TEXT',
+        '<b>Вход в личный кабинет</b>\n\nПодписка, подключение и оплата — всё внутри кабинета. Нажмите кнопку ниже.',
+    )
+
+    if pinned_message and pinned_message.send_before_menu:
+        await _send_pinned_message(bot, db, user, pinned_message)
+    try:
+        await answer(text, reply_markup=keyboard, parse_mode='HTML')
+    except TelegramBadRequest as e:
+        logger.warning('Ошибка HTML во входе в кабинет, повтор без parse_mode', error=e)
+        await answer(text, reply_markup=keyboard, parse_mode=None)
+    if pinned_message and not pinned_message.send_before_menu:
+        await _send_pinned_message(bot, db, user, pinned_message)
+
+    logger.info('✅ Отправлен вход в личный кабинет', telegram_id=user.telegram_id)
+    return True
+
+
 async def _apply_campaign_bonus_if_needed(
     db: AsyncSession,
     user,
@@ -2549,6 +2602,10 @@ async def complete_registration_from_callback(callback: types.CallbackQuery, sta
     offer_text = await get_welcome_text_for_user(db, callback.from_user)
     pinned_message = await get_active_pinned_message(db)
 
+    if await _send_cabinet_entry_after_registration(callback.bot, callback.message.answer, db, user, pinned_message):
+        logger.info('✅ Регистрация завершена для пользователя', telegram_id=user.telegram_id)
+        return
+
     if offer_text:
         try:
             if pinned_message and pinned_message.send_before_menu:
@@ -2935,6 +2992,10 @@ async def complete_registration(message: types.Message, state: FSMContext, db: A
 
     offer_text = await get_welcome_text_for_user(db, message.from_user)
     pinned_message = await get_active_pinned_message(db)
+
+    if await _send_cabinet_entry_after_registration(message.bot, message.answer, db, user, pinned_message):
+        logger.info('✅ Регистрация завершена для пользователя', telegram_id=user.telegram_id)
+        return
 
     if offer_text:
         try:
