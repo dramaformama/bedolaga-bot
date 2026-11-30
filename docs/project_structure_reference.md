@@ -354,6 +354,9 @@
 - `app/cabinet/routes/landing.py` — Python-модуль
   Классы: `LandingFeature`, `LandingTariffPeriod`, `LandingTariff`, `LandingPaymentMethodSubOption`, `LandingPaymentMethod`, `LandingDiscountInfo`, `LandingConfigResponse`, `PurchaseRequest` (2 методов), `PurchaseResponse`, `PurchaseStatusResponse`, `GiftClaimRequest` (1 методов), `GiftClaimResponse`
   Функции: `get_purchase_status` — Get the status of a guest purchase by token., `activate_purchase` — Activate a pending guest purchase, replacing the user's current subscription., `get_gift_claim` — Public gift claim page data (tariff, period, message, claim links)., `claim_gift` — Web (email) arm of the channel-agnostic gift claim., `get_landing_config` — Get public landing page configuration with tariffs and payment methods., `create_landing_purchase` — Create a guest purchase on a landing page.
+- `app/cabinet/routes/legal_links.py` — Python-модуль
+  Классы: `LegalLinkItem`, `LegalLinkUpdate`
+  Функции: `get_public_legal_links` — Включённые ссылки: документ → адрес. Для выключенных — null, кабинет показывает свой текст., `get_admin_legal_links`, `update_admin_legal_link`
 - `app/cabinet/routes/media.py` — Python-модуль
   Классы: `MediaUploadResponse`
   Функции: `make_media_token` — Signed, expiring token authorizing download of `file_id` (any opaque subject string)., `upload_media` — Upload media file for use in ticket messages., `download_media` — Download media file by file_id.
@@ -1002,7 +1005,7 @@
   Функции: `handle_pre_checkout_query`, `handle_successful_payment`, `register_stars_handlers`
 - `app/handlers/start.py` — Python-модуль
   Классы: нет
-  Функции: `answer_menu_with_media` — Отвечает меню с медиа-шапкой на входящее сообщение (например, /start)., `send_menu_with_media` — Отправляет меню с медиа-шапкой: видео → фото-логотип → обычный текст., `handle_potential_referral_code`, `cmd_start`, `process_language_selection`, `process_rules_accept` — Обрабатывает принятие или отклонение правил пользователем., `process_privacy_policy_accept`, `process_referral_code_input`, `process_referral_code_skip`, `complete_registration_from_callback`, `complete_registration`, `get_referral_code_keyboard`, `get_main_menu_text`, `get_main_menu_text_simple`, `required_sub_channel_check`, `process_webauth_confirm` — Handle web auth confirmation or denial., `register_handlers`
+  Функции: `answer_menu_with_media` — Отвечает меню с медиа-шапкой на входящее сообщение (например, /start)., `send_menu_with_media` — Отправляет меню с медиа-шапкой: видео → фото-логотип → обычный текст., `send_main_menu_from_cabinet_entry` — «Главное меню» под входом в ЛК: присылает меню новым сообщением, как /start., `handle_potential_referral_code`, `cmd_start`, `process_language_selection`, `process_rules_accept` — Обрабатывает принятие или отклонение правил пользователем., `process_privacy_policy_accept`, `process_referral_code_input`, `process_referral_code_skip`, `complete_registration_from_callback`, `complete_registration`, `get_referral_code_keyboard`, `get_main_menu_text`, `get_main_menu_text_simple`, `required_sub_channel_check`, `process_webauth_confirm` — Handle web auth confirmation or denial., `register_handlers`
 - `app/handlers/subscription/`
 - `app/handlers/support.py` — Python-модуль
   Классы: нет
@@ -1656,6 +1659,9 @@
 - `app/services/legal_consent_service.py` — Python-модуль
   Классы: `LegalConsentRequirement`
   Функции: `get_requirement` — Требование согласия для НОВОГО пользователя кабинета., `missing_documents` — Какие из обязательных документов пользователь не отметил., `record_consent` — Записать факт согласия. Сбой записи не должен ронять регистрацию.
+- `app/services/legal_links.py` — Python-модуль
+  Классы: `LegalLink` (1 методов)
+  Функции: `is_valid_url`, `get_legal_links` — Все ссылки одним запросом., `get_active_legal_url` — Ссылка документа, если она включена. Любая ошибка — None: показ текста не должен ломаться., `set_legal_link`
 - `app/services/live_menu_service.py` — Python-модуль
   Классы: нет
   Функции: `live_menu_loop`, `refresh_live_menus` — Один проход. True — бот/панель/Telegram заняты или была ошибка: следующий проход реже.
@@ -4954,7 +4960,7 @@
   Функции: `wired`, `test_both_screens_are_registered` — Кнопка без обработчика молча ничего не делает., `test_card_offers_both_buttons`
 - `tests/handlers/test_info_menu_keyboard.py` — Python-модуль
   Классы: нет
-  Функции: `test_rules_button_shown_by_default`, `test_rules_button_hidden_when_disabled`, `test_custom_page_buttons_added`, `test_no_custom_buttons_without_pages`
+  Функции: `test_rules_button_shown_by_default`, `test_rules_button_hidden_when_disabled`, `test_custom_page_buttons_added`, `test_no_custom_buttons_without_pages`, `test_legal_links_turn_doc_buttons_into_url_buttons`, `test_without_legal_links_buttons_unchanged`
 - `tests/handlers/test_legacy_subscription_addons.py` — Python-модуль
   Классы: нет
   Функции: `tariffs_mode`, `test_traffic_topup_is_refused_for_legacy_subscription`, `test_device_change_is_refused_for_legacy_subscription`
@@ -5516,6 +5522,9 @@
 - `tests/services/test_legal_consent.py` — Python-модуль
   Классы: нет
   Функции: `test_both_documents_required_by_default`, `test_setting_disables_the_gate`, `test_prechecked_flag_is_reported`, `test_document_hidden_from_web_is_not_required` — Документ только для бота нельзя прочитать в кабинете — галочки по нему нет., `test_empty_document_is_not_required`, `test_no_documents_at_all_disables_the_gate` — Иначе установка без юр. документов заблокировала бы регистрацию всем., `test_broken_document_read_does_not_block_login`, `test_missing_documents_reports_unchecked_boxes`, `test_record_consent_writes_a_row_per_document`, `test_record_consent_with_no_documents_is_a_noop`, `test_gate_rejects_missing_consent`, `test_gate_passes_with_full_consent`, `test_gate_is_transparent_when_disabled` — Выключенная настройка не должна ломать регистрацию без чекбоксов.
+- `tests/services/test_legal_links.py` — Python-модуль
+  Классы: нет
+  Функции: `test_is_valid_url`, `test_parse_garbage_is_disabled`, `test_active_url_requires_enabled_and_valid`, `test_get_active_legal_url_enabled`, `test_get_active_legal_url_disabled_or_missing`, `test_get_active_legal_url_unknown_doc_skips_db`, `test_get_active_legal_url_db_error_falls_back_to_text`, `test_get_legal_links_returns_every_doc`, `test_set_legal_link_stores_json_and_commits`, `test_settings_loader_ignores_legal_link_keys` — Ключи ссылок не должны попадать в настройки бота: загрузчик берёт только известные ключи., `test_routes_registered`, `test_public_endpoint_returns_only_enabled`, `test_admin_update_rejects_bad_input`, `test_admin_update_allows_disabling_with_empty_url`, `test_menu_handler_opens_link_instead_of_text`, `test_menu_handler_without_link_keeps_text`, `test_registration_privacy_step_uses_link`, `test_registration_privacy_step_shown_by_link_without_db_text` — Ссылка включена, а текст в базе выключен или отсутствует — шаг всё равно показывается, как в меню., `test_registration_privacy_step_without_link_keeps_db_text`, `test_registration_rules_step_without_links_unchanged`, `test_registration_rules_step_lists_enabled_documents`, `test_registration_rules_step_skips_documents_hidden_for_bot` — Документ с режимом показа «только кабинет» не попадает в список ссылок на /start., `test_registration_privacy_step_hidden_for_bot` — Политика с режимом показа «только кабинет» на /start не показывается — ни текстом, ни ссылкой., `test_registration_rules_step_with_rules_link_replaces_text`, `test_active_legal_urls_survives_db_error`, `test_rules_text_with_links_is_telegram_safe` — Блок ссылок проходит тот же HTML-фильтр Telegram, что и остальные тексты., `test_registration_texts_follow_user_language`
 - `tests/services/test_live_menu.py` — Python-модуль
   Классы: `FakeRedis` (6 методов)
   Функции: `env`, `test_live_menu_is_wired` — Пины: при переносе на новый upstream эти строки теряются молча, а остальные тесты зелёные., `test_press_on_live_menu_forgets_it_and_passes_through` — Нажатие на живом меню — дальше подменю: фон это сообщение больше не трогает., `test_try_edit_remembers_live_menu`, `test_try_send_remembers_live_menu_only_when_enabled`, `test_live_menu_fingerprint_tracks_only_visible_changes` — Меню показывает целые ГБ: доли гигабайта не повод править сообщение., `test_sub_gigabyte_change_goes_to_db_without_edit`, `test_subscription_changed_after_snapshot_keeps_db_value` — Сброс трафика коммитит БД до вызова панели: снимок, взятый чуть позже, ещё со старым расходом., `test_visible_change_edits_the_same_message`, `test_multi_tariff_takes_traffic_by_subscription_panel_id`, `test_new_menu_during_build_is_not_overwritten`, `test_press_during_edit_is_not_undone` — Нажали на меню, пока фон ждал ответа Telegram: запись снимка не возвращает ключ., `test_telegram_errors`, `test_flood_limit_aborts_the_pass`, `test_busy_bot_skips_the_pass`, `test_load_or_switch_off_during_pass_stops_it` — Нагрузка или выключение в кабинете посреди прохода: остальные меню не трогаем., `test_panel_down_still_redraws_from_db_but_backs_off`, `test_interval_backs_off_under_load_and_resets_when_idle`

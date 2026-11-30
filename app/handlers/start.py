@@ -58,6 +58,7 @@ from app.services.gift_claim_service import (
     GiftClaimSelfActivationError,
     claim_gift_for_user,
 )
+from app.services.legal_links import get_active_legal_url, get_legal_links
 from app.services.main_menu_button_service import MainMenuButtonService
 from app.services.phantom_service import claim_phantom, merge_phantom_into_user
 from app.services.pinned_message_service import (
@@ -83,6 +84,7 @@ from app.services.subscription_service import SubscriptionService
 from app.services.support_settings_service import SupportSettingsService
 from app.services.web_auth_service import WEB_AUTH_TOKEN_MIN_LENGTH, link_web_auth_token
 from app.states import RegistrationStates
+from app.utils.display_mode import is_visible_in_bot
 from app.utils.gift_links import InvalidGiftTokenError, parse_gift_claim_input
 from app.utils.long_messages import answer_long_text, edit_long_text, send_long_text
 from app.utils.rich_menu import try_answer_rich_main_menu, try_send_rich_main_menu
@@ -2006,7 +2008,63 @@ async def _rules_for_telegram(language: str) -> str:
     шаге правил с «Unsupported start tag». Если после очистки текста не осталось,
     показываются правила по умолчанию из локали — пустое сообщение Telegram не примет.
     """
-    return html_to_telegram(await get_rules(language)) or html_to_telegram(get_default_rules(language))
+    links = await _active_legal_urls()
+    texts = get_texts(language)
+    if links.get('rules') and _legal_doc_visible_in_bot('rules'):
+        rules_text = texts.t(
+            'LEGAL_RULES_LINK_INTRO',
+            '📋 <b>Правила сервиса</b>\n\nПеред началом работы ознакомьтесь с документами и примите правила.',
+        )
+    else:
+        rules_text = html_to_telegram(await get_rules(language)) or html_to_telegram(get_default_rules(language))
+    return rules_text + _legal_links_block(links, language)
+
+
+# Подписи документов в блоке ссылок на шаге правил (ключ локали, текст по умолчанию); порядок — порядок в сообщении.
+_LEGAL_LINK_TITLES = {
+    'rules': ('LEGAL_DOC_RULES', 'Правила сервиса'),
+    'public_offer': ('LEGAL_DOC_PUBLIC_OFFER', 'Публичная оферта'),
+    'privacy_policy': ('LEGAL_DOC_PRIVACY_POLICY', 'Политика конфиденциальности'),
+    'recurrent_payments': ('LEGAL_DOC_RECURRENT_PAYMENTS', 'Условия автоплатежей'),
+}
+
+# Режим показа документа (админка: бот / кабинет / везде). Выключенный для бота документ на /start не появляется.
+_LEGAL_DISPLAY_MODE_SETTINGS = {
+    'rules': 'SERVICE_RULES_DISPLAY_MODE',
+    'public_offer': 'PUBLIC_OFFER_DISPLAY_MODE',
+    'privacy_policy': 'PRIVACY_POLICY_DISPLAY_MODE',
+    'recurrent_payments': 'RECURRENT_PAYMENTS_DISPLAY_MODE',
+}
+
+
+def _legal_doc_visible_in_bot(doc: str) -> bool:
+    return is_visible_in_bot(getattr(settings, _LEGAL_DISPLAY_MODE_SETTINGS[doc], None))
+
+
+async def _active_legal_urls() -> dict[str, str]:
+    """Включённые внешние ссылки документов (админка → Системные страницы). Ошибка — пусто, показ не ломается."""
+    from app.database.database import AsyncSessionLocal
+
+    try:
+        async with AsyncSessionLocal() as db:
+            links = await get_legal_links(db)
+    except Exception as error:
+        logger.warning('Не удалось прочитать внешние ссылки документов', error=error)
+        return {}
+    return {doc: link.active_url for doc, link in links.items() if link.active_url}
+
+
+def _legal_links_block(links: dict[str, str], language: str) -> str:
+    """Список ссылок на документы под правилами: пользователь видит оферту и политику ещё до регистрации."""
+    texts = get_texts(language)
+    rows = [
+        f'• <a href="{html.escape(links[doc], quote=True)}">{html.escape(texts.t(key, default))}</a>'
+        for doc, (key, default) in _LEGAL_LINK_TITLES.items()
+        if links.get(doc) and _legal_doc_visible_in_bot(doc)
+    ]
+    if not rows:
+        return ''
+    return '\n\n' + texts.t('LEGAL_LINKS_BLOCK_TITLE', '📄 <b>Документы</b>') + '\n' + '\n'.join(rows)
 
 
 async def _show_privacy_policy_after_rules(
@@ -2019,15 +2077,33 @@ async def _show_privacy_policy_after_rules(
     Показывает политику конфиденциальности после принятия правил.
     Возвращает True, если политика была показана, False если её нет или произошла ошибка.
     """
-    policy = await PrivacyPolicyService.get_policy(db, language, fallback=True)
+    if not _legal_doc_visible_in_bot('privacy_policy'):
+        logger.info('⚠️ Политика конфиденциальности скрыта для бота (режим показа), пропускаем её показ')
+        return False
 
-    if not policy or not policy.is_enabled:
+    policy = await PrivacyPolicyService.get_policy(db, language, fallback=True)
+    # Внешняя ссылка из админки (Системные страницы) включает шаг и без текста в базе — как в меню.
+    legal_url = await get_active_legal_url(db, 'privacy_policy')
+
+    if not legal_url and (not policy or not policy.is_enabled):
         logger.info('⚠️ Политика конфиденциальности не включена, пропускаем её показ')
         return False
 
-    # Политика редактируется в кабинете как HTML, а Telegram понимает восемь тегов —
-    # без преобразования <h1>/<p> из редактора роняли этот шаг регистрации.
-    privacy_policy_text = html_to_telegram(policy.content)
+    if legal_url:
+        # Вместо длинного текста — короткое сообщение со ссылкой.
+        privacy_policy_text = (
+            get_texts(language)
+            .t(
+                'LEGAL_PRIVACY_LINK_TEXT',
+                '🔒 <b>Политика конфиденциальности</b>\n\n'
+                'Перед началом работы ознакомьтесь с <a href="{url}">политикой конфиденциальности</a>.',
+            )
+            .replace('{url}', html.escape(legal_url, quote=True))
+        )
+    else:
+        # Политика редактируется в кабинете как HTML, а Telegram понимает восемь тегов —
+        # без преобразования <h1>/<p> из редактора роняли этот шаг регистрации.
+        privacy_policy_text = html_to_telegram(policy.content)
     if not privacy_policy_text:
         privacy_policy_text = html_to_telegram(get_privacy_policy(language))
         if not privacy_policy_text:

@@ -26,6 +26,7 @@ from app.keyboards.inline import (
 )
 from app.localization.texts import get_rules, get_texts
 from app.services.faq_service import FaqService
+from app.services.legal_links import get_active_legal_url, get_legal_links
 from app.services.main_menu_button_service import MainMenuButtonService
 from app.services.privacy_policy_service import PrivacyPolicyService
 from app.services.public_offer_service import PublicOfferService
@@ -278,6 +279,22 @@ async def handle_profile_unavailable(callback: types.CallbackQuery) -> None:
     )
 
 
+async def _answer_with_legal_link(callback: types.CallbackQuery, texts, title: str, url: str) -> None:
+    """Документ с внешней ссылкой: вместо текста из базы — кнопка, открывающая ссылку."""
+    keyboard = types.InlineKeyboardMarkup(
+        inline_keyboard=[
+            [types.InlineKeyboardButton(text=texts.t('LEGAL_LINK_OPEN', '📄 Открыть документ'), url=url)],
+            [types.InlineKeyboardButton(text=texts.BACK, callback_data='menu_info')],
+        ]
+    )
+    await callback.message.edit_text(
+        f'<b>{title}</b>\n\n' + texts.t('LEGAL_LINK_HINT', 'Документ открывается на сайте.'),
+        reply_markup=keyboard,
+        parse_mode='HTML',
+    )
+    await callback.answer()
+
+
 async def show_service_rules(callback: types.CallbackQuery, db_user: User, db: AsyncSession):
     if db_user is None:
         # Пользователь не найден, используем язык по умолчанию
@@ -300,6 +317,11 @@ async def show_service_rules(callback: types.CallbackQuery, db_user: User, db: A
             texts.t('INFO_SECTION_NOT_AVAILABLE', 'Раздел временно недоступен.'),
             show_alert=True,
         )
+        return
+
+    legal_url = await get_active_legal_url(db, 'rules')
+    if legal_url:
+        await _answer_with_legal_link(callback, texts, texts.MENU_RULES, legal_url)
         return
 
     raw_page = 1
@@ -381,12 +403,13 @@ async def show_info_menu(
     prompt = texts.t('MENU_INFO_PROMPT', 'Выберите раздел:')
     caption = f'{header}\n\n{prompt}' if prompt else header
 
-    privacy_enabled = is_visible_in_bot(
-        settings.PRIVACY_POLICY_DISPLAY_MODE
-    ) and await PrivacyPolicyService.is_policy_enabled(db, db_user.language)
-    public_offer_enabled = is_visible_in_bot(
-        settings.PUBLIC_OFFER_DISPLAY_MODE
-    ) and await PublicOfferService.is_offer_enabled(db, db_user.language)
+    legal_urls = {doc: link.active_url for doc, link in (await get_legal_links(db)).items()}
+    privacy_enabled = is_visible_in_bot(settings.PRIVACY_POLICY_DISPLAY_MODE) and (
+        bool(legal_urls.get('privacy_policy')) or await PrivacyPolicyService.is_policy_enabled(db, db_user.language)
+    )
+    public_offer_enabled = is_visible_in_bot(settings.PUBLIC_OFFER_DISPLAY_MODE) and (
+        bool(legal_urls.get('public_offer')) or await PublicOfferService.is_offer_enabled(db, db_user.language)
+    )
     faq_enabled = is_visible_in_bot(settings.FAQ_DISPLAY_MODE) and await FaqService.is_enabled(db, db_user.language)
     rules_enabled = is_visible_in_bot(settings.SERVICE_RULES_DISPLAY_MODE)
     promo_groups_available = await has_auto_assign_promo_groups(db)
@@ -407,6 +430,7 @@ async def show_info_menu(
             show_promo_groups=promo_groups_available,
             show_rules=rules_enabled,
             custom_pages=custom_pages,
+            legal_urls=legal_urls,
         ),
         parse_mode='HTML',
     )
@@ -798,6 +822,11 @@ async def show_privacy_policy(
         )
         return
 
+    legal_url = await get_active_legal_url(db, 'privacy_policy')
+    if legal_url:
+        await _answer_with_legal_link(callback, texts, texts.t('MENU_PRIVACY_POLICY', '🛡️ Политика конф.'), legal_url)
+        return
+
     raw_page = 1
     if callback.data and ':' in callback.data:
         try:
@@ -920,6 +949,11 @@ async def show_public_offer(
             texts.t('INFO_SECTION_NOT_AVAILABLE', 'Раздел временно недоступен.'),
             show_alert=True,
         )
+        return
+
+    legal_url = await get_active_legal_url(db, 'public_offer')
+    if legal_url:
+        await _answer_with_legal_link(callback, texts, texts.t('MENU_PUBLIC_OFFER', '📄 Оферта'), legal_url)
         return
 
     raw_page = 1

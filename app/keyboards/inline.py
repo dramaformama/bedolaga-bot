@@ -879,8 +879,19 @@ def get_info_menu_keyboard(
     show_promo_groups: bool = False,
     show_rules: bool = True,
     custom_pages: list[tuple[int, str]] | None = None,
+    legal_urls: dict[str, str | None] | None = None,
 ) -> InlineKeyboardMarkup:
     texts = get_texts(language)
+    # Документ с включённой внешней ссылкой (админка → Системные страницы) открывается сразу по ней.
+    legal_urls = legal_urls or {}
+
+    def _doc_button(text: str, doc: str, callback_data: str) -> InlineKeyboardButton:
+        url = legal_urls.get(doc)
+        return (
+            InlineKeyboardButton(text=text, url=url)
+            if url
+            else InlineKeyboardButton(text=text, callback_data=callback_data)
+        )
 
     buttons: list[list[InlineKeyboardButton]] = []
 
@@ -906,26 +917,14 @@ def get_info_menu_keyboard(
 
     if show_privacy_policy:
         buttons.append(
-            [
-                InlineKeyboardButton(
-                    text=texts.t('MENU_PRIVACY_POLICY', '🛡️ Политика конф.'),
-                    callback_data='menu_privacy_policy',
-                )
-            ]
+            [_doc_button(texts.t('MENU_PRIVACY_POLICY', '🛡️ Политика конф.'), 'privacy_policy', 'menu_privacy_policy')]
         )
 
     if show_public_offer:
-        buttons.append(
-            [
-                InlineKeyboardButton(
-                    text=texts.t('MENU_PUBLIC_OFFER', '📄 Оферта'),
-                    callback_data='menu_public_offer',
-                )
-            ]
-        )
+        buttons.append([_doc_button(texts.t('MENU_PUBLIC_OFFER', '📄 Оферта'), 'public_offer', 'menu_public_offer')])
 
     if show_rules:
-        buttons.append([InlineKeyboardButton(text=texts.MENU_RULES, callback_data='menu_rules')])
+        buttons.append([_doc_button(texts.MENU_RULES, 'rules', 'menu_rules')])
 
     for page_id, page_title in custom_pages or []:
         buttons.append(
