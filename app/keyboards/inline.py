@@ -52,9 +52,7 @@ def add_subscription_mirror_selector(
     texts = get_texts(language)
     row = [
         InlineKeyboardButton(
-            text=texts.t('SUBSCRIPTION_MIRROR_SELECTOR', 'Ссылка: {label} ▾').format(
-                label=texts.t('SUBSCRIPTION_MIRROR_MAIN', 'Основная')
-            ),
+            text=texts.t('SUBSCRIPTION_MIRROR_SELECTOR').format(label=texts.t('SUBSCRIPTION_MIRROR_MAIN')),
             callback_data=f'sub_mirrors:{sub_id}:0:main',
         )
     ]
@@ -300,7 +298,7 @@ def get_channel_sub_keyboard(
             buttons.append(
                 [
                     InlineKeyboardButton(
-                        text=texts.t('CHANNEL_SUBSCRIBE_BUTTON', '🔗 Подписаться'),
+                        text=texts.t('CHANNEL_SUBSCRIBE_BUTTON'),
                         url=channels,
                         style='primary',
                     )
@@ -316,13 +314,13 @@ def get_channel_sub_keyboard(
                     label = f'✅ {title}' if title else '✅'
                     buttons.append([InlineKeyboardButton(text=label, url=link, style='success')])
                 else:
-                    label = title or texts.t('CHANNEL_SUBSCRIBE_BUTTON', '🔗 Подписаться')
+                    label = title or texts.t('CHANNEL_SUBSCRIBE_BUTTON')
                     buttons.append([InlineKeyboardButton(text=label, url=link, style='primary')])
 
     buttons.append(
         [
             InlineKeyboardButton(
-                text=texts.t('CHANNEL_CHECK_BUTTON', '✅ Я подписался'),
+                text=texts.t('CHANNEL_CHECK_BUTTON'),
                 callback_data='sub_channel_check',
             )
         ]
@@ -337,11 +335,11 @@ def get_post_registration_keyboard(language: str = DEFAULT_LANGUAGE) -> InlineKe
         inline_keyboard=[
             [
                 InlineKeyboardButton(
-                    text=texts.t('POST_REGISTRATION_TRIAL_BUTTON', '🚀 Подключиться бесплатно 🚀'),
+                    text=texts.t('POST_REGISTRATION_TRIAL_BUTTON'),
                     callback_data='trial_activate',
                 )
             ],
-            [InlineKeyboardButton(text=texts.t('SKIP_BUTTON', 'Пропустить ➡️'), callback_data='back_to_menu')],
+            [InlineKeyboardButton(text=texts.t('SKIP_BUTTON'), callback_data='back_to_menu')],
         ]
     )
 
@@ -400,7 +398,7 @@ def _get_balance_text(cached_styles: dict, language: str, texts, balance_kopeks:
         return custom_bal
     if hasattr(texts, 'BALANCE_BUTTON') and safe_balance > 0:
         return texts.BALANCE_BUTTON.format(balance=texts.format_price(safe_balance))
-    return texts.t('BALANCE_BUTTON_DEFAULT', '💰 Баланс: {balance}').format(
+    return texts.t('BALANCE_BUTTON_DEFAULT').format(
         balance=texts.format_price(safe_balance),
     )
 
@@ -532,16 +530,14 @@ def _build_cabinet_main_menu_keyboard(
                 case 'home':
                     if not section_cfg.get('enabled', True):
                         continue
-                    home_text = section_cfg.get('labels', {}).get(language, '') or texts.t(
-                        'MENU_PROFILE', '👤 Личный кабинет'
-                    )
+                    home_text = section_cfg.get('labels', {}).get(language, '') or texts.t('MENU_PROFILE')
                     row_buttons.append(_cabinet_button(home_text, '/', 'menu_profile_unavailable'))
 
                 case 'subscription':
                     if not section_cfg.get('enabled', True):
                         continue
                     default_sub_text = (
-                        texts.t('MY_SUBSCRIPTIONS_BUTTON', '📱 Мои подписки')
+                        texts.t('MY_SUBSCRIPTIONS_BUTTON')
                         if settings.is_multi_tariff_enabled()
                         else texts.MENU_SUBSCRIPTION
                     )
@@ -573,7 +569,7 @@ def _build_cabinet_main_menu_keyboard(
                 case 'info':
                     if not section_cfg.get('enabled', True):
                         continue
-                    info_text = section_cfg.get('labels', {}).get(language, '') or texts.t('MENU_INFO', 'ℹ️ Инфо')
+                    info_text = section_cfg.get('labels', {}).get(language, '') or texts.t('MENU_INFO')
                     row_buttons.append(_cabinet_button(info_text, '/info', 'menu_info'))
 
                 case 'language':
@@ -607,9 +603,7 @@ def _build_cabinet_main_menu_keyboard(
                         )
                     ]
                     if section_cfg.get('enabled', True):
-                        admin_web_text = section_cfg.get('labels', {}).get(language, '') or texts.t(
-                            'MENU_WEB_ADMIN', '🖥 Веб-Админка'
-                        )
+                        admin_web_text = section_cfg.get('labels', {}).get(language, '') or texts.t('MENU_WEB_ADMIN')
                         admin_row.append(_cabinet_button(admin_web_text, '/admin', 'admin_panel'))
                     keyboard_rows.append(admin_row)
                     continue  # bypass max_per_row chunking
@@ -668,10 +662,7 @@ def get_main_menu_keyboard(
     if hasattr(texts, 'BALANCE_BUTTON') and safe_balance > 0:
         balance_button_text = texts.BALANCE_BUTTON.format(balance=texts.format_price(safe_balance))
     else:
-        balance_button_text = texts.t(
-            'BALANCE_BUTTON_DEFAULT',
-            '💰 Баланс: {balance}',
-        ).format(balance=texts.format_price(safe_balance))
+        balance_button_text = texts.t('BALANCE_BUTTON_DEFAULT').format(balance=texts.format_price(safe_balance))
 
     keyboard: list[list[InlineKeyboardButton]] = []
     paired_buttons: list[InlineKeyboardButton] = []
@@ -682,7 +673,7 @@ def get_main_menu_keyboard(
 
         def _fallback_connect_button() -> InlineKeyboardButton:
             return InlineKeyboardButton(
-                text=texts.t('CONNECT_BUTTON', '🔗 Подключиться'),
+                text=texts.t('CONNECT_BUTTON'),
                 callback_data='subscription_connect',
             )
 
@@ -691,7 +682,7 @@ def get_main_menu_keyboard(
                 keyboard.append(
                     [
                         InlineKeyboardButton(
-                            text=texts.t('CONNECT_BUTTON', '🔗 Подключиться'),
+                            text=texts.t('CONNECT_BUTTON'),
                             web_app=types.WebAppInfo(url=subscription_link),
                         )
                     ]
@@ -702,16 +693,14 @@ def get_main_menu_keyboard(
             keyboard.append(
                 [
                     InlineKeyboardButton(
-                        text=texts.t('CONNECT_BUTTON', '🔗 Подключиться'),
+                        text=texts.t('CONNECT_BUTTON'),
                         web_app=types.WebAppInfo(url=settings.MINIAPP_CUSTOM_URL),
                     )
                 ]
             )
         elif connect_mode == 'link':
             if subscription_link:
-                keyboard.append(
-                    [InlineKeyboardButton(text=texts.t('CONNECT_BUTTON', '🔗 Подключиться'), url=subscription_link)]
-                )
+                keyboard.append([InlineKeyboardButton(text=texts.t('CONNECT_BUTTON'), url=subscription_link)])
             else:
                 keyboard.append([_fallback_connect_button()])
         elif connect_mode == 'happ_cryptolink':
@@ -719,7 +708,7 @@ def get_main_menu_keyboard(
                 keyboard.append(
                     [
                         InlineKeyboardButton(
-                            text=texts.t('CONNECT_BUTTON', '🔗 Подключиться'),
+                            text=texts.t('CONNECT_BUTTON'),
                             callback_data=(
                                 'subscription_connect'
                                 if settings.is_multi_tariff_enabled()
@@ -737,9 +726,7 @@ def get_main_menu_keyboard(
         if happ_row:
             keyboard.append(happ_row)
         sub_btn_text = (
-            texts.t('MY_SUBSCRIPTIONS_BUTTON', '📱 Мои подписки')
-            if settings.is_multi_tariff_enabled()
-            else texts.MENU_SUBSCRIPTION
+            texts.t('MY_SUBSCRIPTIONS_BUTTON') if settings.is_multi_tariff_enabled() else texts.MENU_SUBSCRIPTION
         )
         paired_buttons.append(InlineKeyboardButton(text=sub_btn_text, callback_data='menu_subscription'))
 
@@ -756,11 +743,7 @@ def get_main_menu_keyboard(
                 show_traffic_topup = settings.BUY_TRAFFIC_BUTTON_VISIBLE
 
         if show_traffic_topup:
-            paired_buttons.append(
-                InlineKeyboardButton(
-                    text=texts.t('BUY_TRAFFIC_BUTTON', '📈 Докупить трафик'), callback_data='buy_traffic'
-                )
-            )
+            paired_buttons.append(InlineKeyboardButton(text=texts.t('BUY_TRAFFIC_BUTTON'), callback_data='buy_traffic'))
 
     keyboard.append([InlineKeyboardButton(text=balance_button_text, callback_data='menu_balance')])
 
@@ -821,9 +804,13 @@ def get_main_menu_keyboard(
 
     # Добавляем кнопку конкурсов
     if settings.CONTESTS_ENABLED and settings.CONTESTS_BUTTON_VISIBLE:
-        paired_buttons.append(
-            InlineKeyboardButton(text=texts.t('CONTESTS_BUTTON', '🎲 Конкурсы'), callback_data='contests_menu')
-        )
+        paired_buttons.append(InlineKeyboardButton(text=texts.t('CONTESTS_BUTTON'), callback_data='contests_menu'))
+
+    # Кнопка розыгрыша: модуль включён и есть опубликованный активный/замороженный розыгрыш
+    from app.services.raffle.menu_cache import is_visible as raffles_menu_visible
+
+    if raffles_menu_visible():
+        paired_buttons.append(InlineKeyboardButton(text=texts.t('RAFFLE_MENU_BUTTON'), callback_data='rf:m'))
 
     try:
         from app.services.support_settings_service import SupportSettingsService
@@ -841,7 +828,7 @@ def get_main_menu_keyboard(
 
     paired_buttons.append(
         InlineKeyboardButton(
-            text=texts.t('MENU_INFO', 'ℹ️ Инфо'),
+            text=texts.t('MENU_INFO'),
             callback_data='menu_info',
         )
     )
@@ -899,7 +886,7 @@ def get_info_menu_keyboard(
         buttons.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('MENU_FAQ', '❓ FAQ'),
+                    text=texts.t('MENU_FAQ'),
                     callback_data='menu_faq',
                 )
             ]
@@ -909,7 +896,7 @@ def get_info_menu_keyboard(
         buttons.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('MENU_PROMO_GROUPS_INFO', '🎯 Промогруппы'),
+                    text=texts.t('MENU_PROMO_GROUPS_INFO'),
                     callback_data='menu_info_promo_groups',
                 )
             ]
@@ -917,11 +904,11 @@ def get_info_menu_keyboard(
 
     if show_privacy_policy:
         buttons.append(
-            [_doc_button(texts.t('MENU_PRIVACY_POLICY', '🛡️ Политика конф.'), 'privacy_policy', 'menu_privacy_policy')]
+            [_doc_button(texts.t('MENU_PRIVACY_POLICY'), 'privacy_policy', 'menu_privacy_policy')]
         )
 
     if show_public_offer:
-        buttons.append([_doc_button(texts.t('MENU_PUBLIC_OFFER', '📄 Оферта'), 'public_offer', 'menu_public_offer')])
+        buttons.append([_doc_button(texts.t('MENU_PUBLIC_OFFER'), 'public_offer', 'menu_public_offer')])
 
     if show_rules:
         buttons.append([_doc_button(texts.MENU_RULES, 'rules', 'menu_rules')])
@@ -937,7 +924,7 @@ def get_info_menu_keyboard(
         )
 
     server_status_mode = settings.get_server_status_mode()
-    server_status_text = texts.t('MENU_SERVER_STATUS', '📊 Статус серверов')
+    server_status_text = texts.t('MENU_SERVER_STATUS')
 
     if server_status_mode == 'external_link':
         status_url = settings.get_server_status_external_url()
@@ -973,11 +960,7 @@ def get_happ_download_button_row(texts) -> list[InlineKeyboardButton] | None:
     if not settings.is_happ_download_button_enabled():
         return None
 
-    return [
-        InlineKeyboardButton(
-            text=texts.t('HAPP_DOWNLOAD_BUTTON', '⬇️ Скачать Happ'), callback_data='subscription_happ_download'
-        )
-    ]
+    return [InlineKeyboardButton(text=texts.t('HAPP_DOWNLOAD_BUTTON'), callback_data='subscription_happ_download')]
 
 
 def get_happ_cryptolink_keyboard(
@@ -994,7 +977,7 @@ def get_happ_cryptolink_keyboard(
         buttons.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('CONNECT_BUTTON', '🔗 Подключиться'),
+                    text=texts.t('CONNECT_BUTTON'),
                     url=final_redirect_link,
                 )
             ]
@@ -1004,31 +987,31 @@ def get_happ_cryptolink_keyboard(
         [
             [
                 InlineKeyboardButton(
-                    text=texts.t('HAPP_PLATFORM_IOS', '🍎 iOS'),
+                    text=texts.t('HAPP_PLATFORM_IOS'),
                     callback_data='happ_download_ios',
                 )
             ],
             [
                 InlineKeyboardButton(
-                    text=texts.t('HAPP_PLATFORM_ANDROID', '🤖 Android'),
+                    text=texts.t('HAPP_PLATFORM_ANDROID'),
                     callback_data='happ_download_android',
                 )
             ],
             [
                 InlineKeyboardButton(
-                    text=texts.t('HAPP_PLATFORM_MACOS', '🖥️ Mac OS'),
+                    text=texts.t('HAPP_PLATFORM_MACOS'),
                     callback_data='happ_download_macos',
                 )
             ],
             [
                 InlineKeyboardButton(
-                    text=texts.t('HAPP_PLATFORM_WINDOWS', '💻 Windows'),
+                    text=texts.t('HAPP_PLATFORM_WINDOWS'),
                     callback_data='happ_download_windows',
                 )
             ],
             [
                 InlineKeyboardButton(
-                    text=texts.t('BACK_TO_MAIN_MENU_BUTTON', '⬅️ В главное меню'),
+                    text=texts.t('BACK_TO_MAIN_MENU_BUTTON'),
                     callback_data='back_to_menu',
                 )
             ],
@@ -1041,18 +1024,10 @@ def get_happ_cryptolink_keyboard(
 def get_happ_download_platform_keyboard(language: str = DEFAULT_LANGUAGE) -> InlineKeyboardMarkup:
     texts = get_texts(language)
     buttons = [
-        [InlineKeyboardButton(text=texts.t('HAPP_PLATFORM_IOS', '🍎 iOS'), callback_data='happ_download_ios')],
-        [
-            InlineKeyboardButton(
-                text=texts.t('HAPP_PLATFORM_ANDROID', '🤖 Android'), callback_data='happ_download_android'
-            )
-        ],
-        [InlineKeyboardButton(text=texts.t('HAPP_PLATFORM_MACOS', '🖥️ Mac OS'), callback_data='happ_download_macos')],
-        [
-            InlineKeyboardButton(
-                text=texts.t('HAPP_PLATFORM_WINDOWS', '💻 Windows'), callback_data='happ_download_windows'
-            )
-        ],
+        [InlineKeyboardButton(text=texts.t('HAPP_PLATFORM_IOS'), callback_data='happ_download_ios')],
+        [InlineKeyboardButton(text=texts.t('HAPP_PLATFORM_ANDROID'), callback_data='happ_download_android')],
+        [InlineKeyboardButton(text=texts.t('HAPP_PLATFORM_MACOS'), callback_data='happ_download_macos')],
+        [InlineKeyboardButton(text=texts.t('HAPP_PLATFORM_WINDOWS'), callback_data='happ_download_windows')],
         [InlineKeyboardButton(text=texts.BACK, callback_data='happ_download_close')],
     ]
 
@@ -1062,7 +1037,7 @@ def get_happ_download_platform_keyboard(language: str = DEFAULT_LANGUAGE) -> Inl
 def get_happ_download_link_keyboard(language: str, link: str) -> InlineKeyboardMarkup:
     texts = get_texts(language)
     buttons = [
-        [InlineKeyboardButton(text=texts.t('HAPP_DOWNLOAD_OPEN_LINK', '🔗 Открыть ссылку'), url=link)],
+        [InlineKeyboardButton(text=texts.t('HAPP_DOWNLOAD_OPEN_LINK'), url=link)],
         [InlineKeyboardButton(text=texts.BACK, callback_data='happ_download_back')],
     ]
 
@@ -1083,7 +1058,7 @@ def get_server_status_keyboard(
     keyboard: list[list[InlineKeyboardButton]] = [
         [
             InlineKeyboardButton(
-                text=texts.t('SERVER_STATUS_REFRESH', '🔄 Обновить'),
+                text=texts.t('SERVER_STATUS_REFRESH'),
                 callback_data=f'server_status_page:{current_page}',
             )
         ]
@@ -1095,7 +1070,7 @@ def get_server_status_keyboard(
         if current_page > 1:
             nav_row.append(
                 InlineKeyboardButton(
-                    text=texts.t('SERVER_STATUS_PREV_PAGE', '⬅️ Назад'),
+                    text=texts.t('SERVER_STATUS_PREV_PAGE'),
                     callback_data=f'server_status_page:{current_page - 1}',
                 )
             )
@@ -1103,7 +1078,7 @@ def get_server_status_keyboard(
         if current_page < total_pages:
             nav_row.append(
                 InlineKeyboardButton(
-                    text=texts.t('SERVER_STATUS_NEXT_PAGE', 'Вперед ➡️'),
+                    text=texts.t('SERVER_STATUS_NEXT_PAGE'),
                     callback_data=f'server_status_page:{current_page + 1}',
                 )
             )
@@ -1136,7 +1111,7 @@ def get_insufficient_balance_keyboard(
             and last_row[0].callback_data in {'menu_balance', 'back_to_menu'}
         ):
             keyboard.inline_keyboard[-1][0] = InlineKeyboardButton(
-                text=texts.t('PAYMENT_RETURN_HOME_BUTTON', '🏠 На главную'),
+                text=texts.t('PAYMENT_RETURN_HOME_BUTTON'),
                 callback_data='back_to_menu',
             )
             back_row_index = len(keyboard.inline_keyboard) - 1
@@ -1187,11 +1162,7 @@ def get_subscription_keyboard(
 
     if has_subscription and cispay_recurring and subscription is not None:
         keyboard.append(
-            [
-                InlineKeyboardButton(
-                    text=texts.t('CISREC_TITLE', 'Автоплатёж CisPay'), callback_data=f'cisrec:menu:{subscription.id}'
-                )
-            ]
+            [InlineKeyboardButton(text=texts.t('CISREC_TITLE'), callback_data=f'cisrec:menu:{subscription.id}')]
         )
 
     if has_subscription:
@@ -1203,7 +1174,7 @@ def get_subscription_keyboard(
                 keyboard.append(
                     [
                         InlineKeyboardButton(
-                            text=texts.t('CONNECT_BUTTON', '🔗 Подключиться'),
+                            text=texts.t('CONNECT_BUTTON'),
                             web_app=types.WebAppInfo(url=subscription_link),
                         )
                     ]
@@ -1213,7 +1184,7 @@ def get_subscription_keyboard(
                     keyboard.append(
                         [
                             InlineKeyboardButton(
-                                text=texts.t('CONNECT_BUTTON', '🔗 Подключиться'),
+                                text=texts.t('CONNECT_BUTTON'),
                                 web_app=types.WebAppInfo(url=settings.MINIAPP_CUSTOM_URL),
                             )
                         ]
@@ -1222,20 +1193,18 @@ def get_subscription_keyboard(
                     keyboard.append(
                         [
                             InlineKeyboardButton(
-                                text=texts.t('CONNECT_BUTTON', '🔗 Подключиться'),
+                                text=texts.t('CONNECT_BUTTON'),
                                 callback_data=f'subscription_connect{_sub_suffix}',
                             )
                         ]
                     )
             elif connect_mode == 'link':
-                keyboard.append(
-                    [InlineKeyboardButton(text=texts.t('CONNECT_BUTTON', '🔗 Подключиться'), url=subscription_link)]
-                )
+                keyboard.append([InlineKeyboardButton(text=texts.t('CONNECT_BUTTON'), url=subscription_link)])
             elif connect_mode == 'happ_cryptolink':
                 keyboard.append(
                     [
                         InlineKeyboardButton(
-                            text=texts.t('CONNECT_BUTTON', '🔗 Подключиться'),
+                            text=texts.t('CONNECT_BUTTON'),
                             callback_data=f'open_subscription_link{_sub_suffix}',
                         )
                     ]
@@ -1244,7 +1213,7 @@ def get_subscription_keyboard(
                 keyboard.append(
                     [
                         InlineKeyboardButton(
-                            text=texts.t('CONNECT_BUTTON', '🔗 Подключиться'),
+                            text=texts.t('CONNECT_BUTTON'),
                             callback_data=f'subscription_connect{_sub_suffix}',
                         )
                     ]
@@ -1253,7 +1222,7 @@ def get_subscription_keyboard(
             keyboard.append(
                 [
                     InlineKeyboardButton(
-                        text=texts.t('CONNECT_BUTTON', '🔗 Подключиться'),
+                        text=texts.t('CONNECT_BUTTON'),
                         web_app=types.WebAppInfo(url=settings.MINIAPP_CUSTOM_URL),
                     )
                 ]
@@ -1262,7 +1231,7 @@ def get_subscription_keyboard(
             keyboard.append(
                 [
                     InlineKeyboardButton(
-                        text=texts.t('CONNECT_BUTTON', '🔗 Подключиться'),
+                        text=texts.t('CONNECT_BUTTON'),
                         callback_data=f'subscription_connect{_sub_suffix}',
                     )
                 ]
@@ -1298,9 +1267,9 @@ def get_subscription_keyboard(
 
                 if is_inactive or is_paused:
                     # Подписка остановлена (системой или пользователем) — показываем «Возобновить»
-                    pause_text = texts.t('RESUME_DAILY_BUTTON', '▶️ Возобновить подписку')
+                    pause_text = texts.t('RESUME_DAILY_BUTTON')
                 else:
-                    pause_text = texts.t('PAUSE_DAILY_BUTTON', '⏸️ Приостановить подписку')
+                    pause_text = texts.t('PAUSE_DAILY_BUTTON')
                 keyboard.append(
                     [InlineKeyboardButton(text=pause_text, callback_data='toggle_daily_subscription_pause')]
                 )
@@ -1311,7 +1280,7 @@ def get_subscription_keyboard(
                 keyboard.append(
                     [
                         InlineKeyboardButton(
-                            text=texts.t('MOVE_TO_TARIFF_BUTTON', '📦 Перейти на тариф'),
+                            text=texts.t('MOVE_TO_TARIFF_BUTTON'),
                             callback_data='tariff_switch',
                         )
                     ]
@@ -1322,7 +1291,7 @@ def get_subscription_keyboard(
                     [
                         InlineKeyboardButton(text=texts.MENU_EXTEND_SUBSCRIPTION, callback_data='subscription_extend'),
                         InlineKeyboardButton(
-                            text=texts.t('AUTOPAY_BUTTON', '💳 Автоплатеж'),
+                            text=texts.t('AUTOPAY_BUTTON'),
                             callback_data='subscription_autopay',
                         ),
                     ]
@@ -1331,7 +1300,7 @@ def get_subscription_keyboard(
             # Ряд: [Настройки] [Тариф] (если режим тарифов)
             settings_row = [
                 InlineKeyboardButton(
-                    text=texts.t('SUBSCRIPTION_SETTINGS_BUTTON', '⚙️ Настройки'),
+                    text=texts.t('SUBSCRIPTION_SETTINGS_BUTTON'),
                     callback_data='subscription_settings',
                 )
             ]
@@ -1341,9 +1310,7 @@ def get_subscription_keyboard(
                 # Теперь для таких подписок показываем «Купить тариф» (покупку с нуля).
                 if getattr(subscription, 'actual_status', None) in ('expired', 'disabled'):
                     settings_row.append(
-                        InlineKeyboardButton(
-                            text=texts.t('BUY_TARIFF_BUTTON', '📦 Купить тариф'), callback_data='menu_buy'
-                        )
+                        InlineKeyboardButton(text=texts.t('BUY_TARIFF_BUTTON'), callback_data='menu_buy')
                     )
                 else:
                     # Для суточных тарифов переходим на список тарифов, для обычных - мгновенное переключение.
@@ -1355,9 +1322,7 @@ def get_subscription_keyboard(
                     )
                     tariff_callback = 'tariff_switch' if (is_daily_tariff or is_free_tariff) else 'instant_switch'
                     settings_row.append(
-                        InlineKeyboardButton(
-                            text=texts.t('CHANGE_TARIFF_BUTTON', '📦 Тариф'), callback_data=tariff_callback
-                        )
+                        InlineKeyboardButton(text=texts.t('CHANGE_TARIFF_BUTTON'), callback_data=tariff_callback)
                     )
             keyboard.append(settings_row)
 
@@ -1374,19 +1339,13 @@ def get_subscription_keyboard(
                     show_traffic_topup = True
 
             if show_traffic_topup:
-                keyboard.append(
-                    [
-                        InlineKeyboardButton(
-                            text=texts.t('BUY_TRAFFIC_BUTTON', '📈 Докупить трафик'), callback_data='buy_traffic'
-                        )
-                    ]
-                )
+                keyboard.append([InlineKeyboardButton(text=texts.t('BUY_TRAFFIC_BUTTON'), callback_data='buy_traffic')])
 
     if gift_enabled:
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('GIFT_SUBSCRIPTION_BUTTON', '🎁 Подарить подписку'),
+                    text=texts.t('GIFT_SUBSCRIPTION_BUTTON'),
                     callback_data='subscription_gift',
                 )
             ]
@@ -1478,9 +1437,7 @@ def get_trial_keyboard(language: str = 'ru') -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [
-                InlineKeyboardButton(
-                    text=texts.t('TRIAL_ACTIVATE_BUTTON', '🎁 Активировать'), callback_data='trial_activate'
-                ),
+                InlineKeyboardButton(text=texts.t('TRIAL_ACTIVATE_BUTTON'), callback_data='trial_activate'),
                 InlineKeyboardButton(text=texts.BACK, callback_data='back_to_menu'),
             ]
         ]
@@ -1579,7 +1536,7 @@ def get_traffic_packages_keyboard(language: str = DEFAULT_LANGUAGE) -> InlineKey
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('TRAFFIC_PACKAGES_NOT_CONFIGURED', '⚠️ Пакеты трафика не настроены'),
+                    text=texts.t('TRAFFIC_PACKAGES_NOT_CONFIGURED'),
                     callback_data='no_traffic_packages',
                 )
             ]
@@ -1616,21 +1573,11 @@ def get_countries_keyboard(
         )
 
     if not keyboard:
-        keyboard.append(
-            [
-                InlineKeyboardButton(
-                    text=texts.t('NO_SERVERS_AVAILABLE', '❌ Нет доступных серверов'), callback_data='no_servers'
-                )
-            ]
-        )
+        keyboard.append([InlineKeyboardButton(text=texts.t('NO_SERVERS_AVAILABLE'), callback_data='no_servers')])
 
     keyboard.extend(
         [
-            [
-                InlineKeyboardButton(
-                    text=texts.t('CONTINUE_BUTTON', '✅ Продолжить'), callback_data='countries_continue'
-                )
-            ],
+            [InlineKeyboardButton(text=texts.t('CONTINUE_BUTTON'), callback_data='countries_continue')],
             [InlineKeyboardButton(text=texts.BACK, callback_data='subscription_config_back')],
         ]
     )
@@ -1665,7 +1612,7 @@ def get_devices_keyboard(current: int, language: str = DEFAULT_LANGUAGE) -> Inli
 
     keyboard.extend(
         [
-            [InlineKeyboardButton(text=texts.t('CONTINUE_BUTTON', '✅ Продолжить'), callback_data='devices_continue')],
+            [InlineKeyboardButton(text=texts.t('CONTINUE_BUTTON'), callback_data='devices_continue')],
             [InlineKeyboardButton(text=texts.BACK, callback_data='subscription_config_back')],
         ]
     )
@@ -1706,7 +1653,7 @@ def get_balance_keyboard(language: str = DEFAULT_LANGUAGE) -> InlineKeyboardMark
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('SAVED_CARDS_BUTTON', '💳 Привязанные карты'),
+                    text=texts.t('SAVED_CARDS_BUTTON'),
                     callback_data='saved_cards_list',
                 )
             ]
@@ -1745,7 +1692,7 @@ def _apply_payment_name_overrides(
 
 def _apply_payment_method_order(keyboard: list[list[InlineKeyboardButton]]) -> None:
     """Use saved provider order, preserving sub-option order and non-payment controls."""
-    from app.services.payment_method_config_service import get_display_sort_order
+    from app.keyboards.topup_amounts import payment_method_display_order
 
     rows = [
         (index, row)
@@ -1754,33 +1701,39 @@ def _apply_payment_method_order(keyboard: list[list[InlineKeyboardButton]]) -> N
     ]
 
     def key(row):
-        order = get_display_sort_order(_payment_callback_method(row[0].callback_data or ''))
-        return order is None, order if order is not None else 0
+        return payment_method_display_order(_payment_callback_method(row[0].callback_data or ''))
 
     ordered = sorted((row for _, row in rows), key=key)
     for (index, _), row in zip(rows, ordered, strict=True):
         keyboard[index] = row
 
 
-def get_payment_methods_keyboard(amount_kopeks: int, language: str = DEFAULT_LANGUAGE) -> InlineKeyboardMarkup:
+def get_payment_methods_keyboard(
+    amount_kopeks: int, language: str = DEFAULT_LANGUAGE, *, respect_minimum: bool = False
+) -> InlineKeyboardMarkup:
+    """``respect_minimum``: сумма меньше минимума способа не подставляется — откроется обычный ввод суммы."""
     texts = get_texts(language)
     keyboard = []
     has_direct_payment_methods = False
 
     amount_kopeks = max(0, int(amount_kopeks or 0))
 
+    minimums: dict = {}
+    if respect_minimum and amount_kopeks:
+        from app.keyboards.topup_amounts import resolve_config_method_id
+        from app.services.payment_method_config_service import _get_method_defaults
+
+        minimums = {name: defaults.get('default_min') or 0 for name, defaults in _get_method_defaults().items()}
+
     def _build_callback(method: str) -> str:
-        if amount_kopeks > 0:
+        minimum = minimums.get(resolve_config_method_id(method), 0) if minimums else 0
+        if 0 < amount_kopeks >= minimum:
             return f'topup_amount|{method}|{amount_kopeks}'
         return f'topup_{method}'
 
     if settings.TELEGRAM_STARS_ENABLED:
         keyboard.append(
-            [
-                InlineKeyboardButton(
-                    text=texts.t('PAYMENT_TELEGRAM_STARS', '⭐ Telegram Stars'), callback_data=_build_callback('stars')
-                )
-            ]
+            [InlineKeyboardButton(text=texts.t('PAYMENT_TELEGRAM_STARS'), callback_data=_build_callback('stars'))]
         )
         has_direct_payment_methods = True
 
@@ -1789,7 +1742,7 @@ def get_payment_methods_keyboard(amount_kopeks: int, language: str = DEFAULT_LAN
             keyboard.append(
                 [
                     InlineKeyboardButton(
-                        text=texts.t('PAYMENT_SBP_YOOKASSA', '🏦 Оплатить по СБП (YooKassa)'),
+                        text=texts.t('PAYMENT_SBP_YOOKASSA'),
                         callback_data=_build_callback('yookassa_sbp'),
                     )
                 ]
@@ -1799,7 +1752,7 @@ def get_payment_methods_keyboard(amount_kopeks: int, language: str = DEFAULT_LAN
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('PAYMENT_CARD_YOOKASSA', '💳 Банковская карта (YooKassa)'),
+                    text=texts.t('PAYMENT_CARD_YOOKASSA'),
                     callback_data=_build_callback('yookassa'),
                 )
             ]
@@ -1810,7 +1763,7 @@ def get_payment_methods_keyboard(amount_kopeks: int, language: str = DEFAULT_LAN
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('PAYMENT_CARD_TRIBUTE', '💳 Банковская карта (Tribute)'),
+                    text=texts.t('PAYMENT_CARD_TRIBUTE'),
                     callback_data=_build_callback('tribute'),
                 )
             ]
@@ -1822,10 +1775,7 @@ def get_payment_methods_keyboard(amount_kopeks: int, language: str = DEFAULT_LAN
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t(
-                        'PAYMENT_CARD_MULENPAY',
-                        '💳 Банковская карта ({mulenpay_name})',
-                    ).format(mulenpay_name=mulenpay_name),
+                    text=texts.t('PAYMENT_CARD_MULENPAY').format(mulenpay_name=mulenpay_name),
                     callback_data=_build_callback('mulenpay'),
                 )
             ]
@@ -1836,7 +1786,7 @@ def get_payment_methods_keyboard(amount_kopeks: int, language: str = DEFAULT_LAN
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('PAYMENT_CARD_WATA', '💳 Банковская карта (WATA)'),
+                    text=texts.t('PAYMENT_CARD_WATA'),
                     callback_data=_build_callback('wata'),
                 )
             ]
@@ -1845,11 +1795,7 @@ def get_payment_methods_keyboard(amount_kopeks: int, language: str = DEFAULT_LAN
 
     if settings.is_pal24_enabled():
         keyboard.append(
-            [
-                InlineKeyboardButton(
-                    text=texts.t('PAYMENT_CARD_PAL24', '🏦 СБП (PayPalych)'), callback_data=_build_callback('pal24')
-                )
-            ]
+            [InlineKeyboardButton(text=texts.t('PAYMENT_CARD_PAL24'), callback_data=_build_callback('pal24'))]
         )
         has_direct_payment_methods = True
 
@@ -1870,7 +1816,7 @@ def get_payment_methods_keyboard(amount_kopeks: int, language: str = DEFAULT_LAN
             keyboard.append(
                 [
                     InlineKeyboardButton(
-                        text=texts.t('PAYMENT_PLATEGA', f'💳 {platega_name}'),
+                        text=texts.t('PAYMENT_PLATEGA').format(platega_name=platega_name),
                         callback_data=_build_callback('platega'),
                     )
                 ]
@@ -1881,7 +1827,7 @@ def get_payment_methods_keyboard(amount_kopeks: int, language: str = DEFAULT_LAN
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('PAYMENT_CRYPTOBOT', '🪙 Криптовалюта (CryptoBot)'),
+                    text=texts.t('PAYMENT_CRYPTOBOT'),
                     callback_data=_build_callback('cryptobot'),
                 )
             ]
@@ -1892,7 +1838,7 @@ def get_payment_methods_keyboard(amount_kopeks: int, language: str = DEFAULT_LAN
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('PAYMENT_HELEKET', '🪙 Криптовалюта (Heleket)'),
+                    text=texts.t('PAYMENT_HELEKET'),
                     callback_data=_build_callback('heleket'),
                 )
             ]
@@ -1903,7 +1849,7 @@ def get_payment_methods_keyboard(amount_kopeks: int, language: str = DEFAULT_LAN
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('PAYMENT_CLOUDPAYMENTS', '💳 Банковская карта (CloudPayments)'),
+                    text=texts.t('PAYMENT_CLOUDPAYMENTS'),
                     callback_data=_build_callback('cloudpayments'),
                 )
             ]
@@ -1943,7 +1889,7 @@ def get_payment_methods_keyboard(amount_kopeks: int, language: str = DEFAULT_LAN
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('PAYMENT_FREEKASSA', f'💳 {freekassa_name}'),
+                    text=texts.t('PAYMENT_FREEKASSA').format(freekassa_name=freekassa_name),
                     callback_data=_build_callback('freekassa'),
                 )
             ]
@@ -2007,7 +1953,7 @@ def get_payment_methods_keyboard(amount_kopeks: int, language: str = DEFAULT_LAN
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('PAYMENT_RIOPAY', f'💳 Банковская карта ({riopay_name})'),
+                    text=texts.t('PAYMENT_RIOPAY').format(riopay_name=riopay_name),
                     callback_data=_build_callback('riopay'),
                 )
             ]
@@ -2487,19 +2433,13 @@ def get_payment_methods_keyboard(amount_kopeks: int, language: str = DEFAULT_LAN
         has_direct_payment_methods = True
 
     if settings.is_support_topup_enabled():
-        keyboard.append(
-            [
-                InlineKeyboardButton(
-                    text=texts.t('PAYMENT_VIA_SUPPORT', '🛠️ Через поддержку'), callback_data='topup_support'
-                )
-            ]
-        )
+        keyboard.append([InlineKeyboardButton(text=texts.t('PAYMENT_VIA_SUPPORT'), callback_data='topup_support')])
 
     if not keyboard:
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('PAYMENTS_TEMPORARILY_UNAVAILABLE', '⚠️ Способы оплаты временно недоступны'),
+                    text=texts.t('PAYMENTS_TEMPORARILY_UNAVAILABLE'),
                     callback_data='payment_methods_unavailable',
                 )
             ]
@@ -2509,7 +2449,7 @@ def get_payment_methods_keyboard(amount_kopeks: int, language: str = DEFAULT_LAN
             0,
             [
                 InlineKeyboardButton(
-                    text=texts.t('PAYMENTS_TEMPORARILY_UNAVAILABLE', '⚠️ Способы оплаты временно недоступны'),
+                    text=texts.t('PAYMENTS_TEMPORARILY_UNAVAILABLE'),
                     callback_data='payment_methods_unavailable',
                 )
             ],
@@ -2529,14 +2469,14 @@ def get_yookassa_payment_keyboard(
     texts = get_texts(language)
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text=texts.t('PAY_NOW_BUTTON', '💳 Оплатить'), url=confirmation_url)],
+            [InlineKeyboardButton(text=texts.t('PAY_NOW_BUTTON'), url=confirmation_url)],
             [
                 InlineKeyboardButton(
-                    text=texts.t('CHECK_STATUS_BUTTON', '📊 Проверить статус'),
+                    text=texts.t('CHECK_STATUS_BUTTON'),
                     callback_data=f'check_yookassa_status_{payment_id}',
                 )
             ],
-            [InlineKeyboardButton(text=texts.t('MY_BALANCE_BUTTON', '💰 Мой баланс'), callback_data='menu_balance')],
+            [InlineKeyboardButton(text=texts.t('MY_BALANCE_BUTTON'), callback_data='menu_balance')],
         ]
     )
 
@@ -2544,18 +2484,12 @@ def get_yookassa_payment_keyboard(
 def get_autopay_notification_keyboard(subscription_id: int, language: str = DEFAULT_LANGUAGE) -> InlineKeyboardMarkup:
     texts = get_texts(language)
     sub_btn_text = (
-        texts.t('MY_SUBSCRIPTIONS_BUTTON', '📱 Мои подписки')
-        if settings.is_multi_tariff_enabled()
-        else texts.t('MY_SUBSCRIPTION_BUTTON', '📱 Моя подписка')
+        texts.t('MY_SUBSCRIPTIONS_BUTTON') if settings.is_multi_tariff_enabled() else texts.t('MY_SUBSCRIPTION_BUTTON')
     )
 
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [
-                build_miniapp_or_callback_button(
-                    text=texts.t('TOPUP_BALANCE_BUTTON', '💳 Пополнить баланс'), callback_data='balance_topup'
-                )
-            ],
+            [build_miniapp_or_callback_button(text=texts.t('TOPUP_BALANCE_BUTTON'), callback_data='balance_topup')],
             [build_miniapp_or_callback_button(text=sub_btn_text, callback_data='menu_subscription')],
         ]
     )
@@ -2565,22 +2499,10 @@ def get_referral_keyboard(language: str = DEFAULT_LANGUAGE) -> InlineKeyboardMar
     texts = get_texts(language)
 
     keyboard = [
-        [
-            InlineKeyboardButton(
-                text=texts.t('CREATE_INVITE_BUTTON', '📝 Создать приглашение'), callback_data='referral_create_invite'
-            )
-        ],
-        [InlineKeyboardButton(text=texts.t('SHOW_QR_BUTTON', '📱 Показать QR код'), callback_data='referral_show_qr')],
-        [
-            InlineKeyboardButton(
-                text=texts.t('REFERRAL_LIST_BUTTON', '👥 Список рефералов'), callback_data='referral_list'
-            )
-        ],
-        [
-            InlineKeyboardButton(
-                text=texts.t('REFERRAL_ANALYTICS_BUTTON', '📊 Аналитика'), callback_data='referral_analytics'
-            )
-        ],
+        [InlineKeyboardButton(text=texts.t('CREATE_INVITE_BUTTON'), callback_data='referral_create_invite')],
+        [InlineKeyboardButton(text=texts.t('SHOW_QR_BUTTON'), callback_data='referral_show_qr')],
+        [InlineKeyboardButton(text=texts.t('REFERRAL_LIST_BUTTON'), callback_data='referral_list')],
+        [InlineKeyboardButton(text=texts.t('REFERRAL_ANALYTICS_BUTTON'), callback_data='referral_analytics')],
     ]
 
     # Кнопка появляется, только когда админ разрешил хотя бы одну из настроек:
@@ -2589,7 +2511,7 @@ def get_referral_keyboard(language: str = DEFAULT_LANGUAGE) -> InlineKeyboardMar
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('REFERRAL_REWARD_SETTINGS_BUTTON', '⚙️ Настройки наград'),
+                    text=texts.t('REFERRAL_REWARD_SETTINGS_BUTTON'),
                     callback_data='referral_reward_settings',
                 )
             ]
@@ -2600,7 +2522,7 @@ def get_referral_keyboard(language: str = DEFAULT_LANGUAGE) -> InlineKeyboardMar
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('REFERRAL_WITHDRAWAL_BUTTON', '💸 Запросить вывод'),
+                    text=texts.t('REFERRAL_WITHDRAWAL_BUTTON'),
                     callback_data='referral_withdrawal',
                 )
             ]
@@ -2624,22 +2546,14 @@ def get_support_keyboard(language: str = DEFAULT_LANGUAGE) -> InlineKeyboardMark
     rows: list[list[InlineKeyboardButton]] = []
     # Tickets
     if tickets_enabled:
-        rows.append(
-            [
-                InlineKeyboardButton(
-                    text=texts.t('CREATE_TICKET_BUTTON', '🎫 Создать тикет'), callback_data='create_ticket'
-                )
-            ]
-        )
-        rows.append(
-            [InlineKeyboardButton(text=texts.t('MY_TICKETS_BUTTON', '📋 Мои тикеты'), callback_data='my_tickets')]
-        )
+        rows.append([InlineKeyboardButton(text=texts.t('CREATE_TICKET_BUTTON'), callback_data='create_ticket')])
+        rows.append([InlineKeyboardButton(text=texts.t('MY_TICKETS_BUTTON'), callback_data='my_tickets')])
     # Direct contact
     if contact_enabled and settings.get_support_contact_url():
         rows.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('CONTACT_SUPPORT_BUTTON', '💬 Связаться с поддержкой'),
+                    text=texts.t('CONTACT_SUPPORT_BUTTON'),
                     url=settings.get_support_contact_url() or 'https://t.me/',
                 )
             ]
@@ -2660,7 +2574,7 @@ def get_pagination_keyboard(
         if current_page > 1:
             row.append(
                 InlineKeyboardButton(
-                    text=texts.t('PAGINATION_PREV', '⬅️'), callback_data=f'{callback_prefix}_page_{current_page - 1}'
+                    text=texts.t('PAGINATION_PREV'), callback_data=f'{callback_prefix}_page_{current_page - 1}'
                 )
             )
 
@@ -2669,7 +2583,7 @@ def get_pagination_keyboard(
         if current_page < total_pages:
             row.append(
                 InlineKeyboardButton(
-                    text=texts.t('PAGINATION_NEXT', '➡️'), callback_data=f'{callback_prefix}_page_{current_page + 1}'
+                    text=texts.t('PAGINATION_NEXT'), callback_data=f'{callback_prefix}_page_{current_page + 1}'
                 )
             )
 
@@ -2698,17 +2612,13 @@ def get_autopay_keyboard(language: str = DEFAULT_LANGUAGE, sub_id: int | None = 
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [
-                InlineKeyboardButton(text=texts.t('ENABLE_BUTTON', '✅ Включить'), callback_data='autopay_enable'),
-                InlineKeyboardButton(text=texts.t('DISABLE_BUTTON', '❌ Выключить'), callback_data='autopay_disable'),
+                InlineKeyboardButton(text=texts.t('ENABLE_BUTTON'), callback_data='autopay_enable'),
+                InlineKeyboardButton(text=texts.t('DISABLE_BUTTON'), callback_data='autopay_disable'),
             ],
+            [InlineKeyboardButton(text=texts.t('AUTOPAY_SET_DAYS_BUTTON'), callback_data='autopay_set_days')],
             [
                 InlineKeyboardButton(
-                    text=texts.t('AUTOPAY_SET_DAYS_BUTTON', '⚙️ Настроить дни'), callback_data='autopay_set_days'
-                )
-            ],
-            [
-                InlineKeyboardButton(
-                    text=texts.t('AUTOPAY_SET_PERIOD_BUTTON', '📅 Период продления'),
+                    text=texts.t('AUTOPAY_SET_PERIOD_BUTTON'),
                     callback_data='autopay_set_period',
                 )
             ],
@@ -2767,11 +2677,11 @@ def get_confirm_unlink_keyboard(card_id: int, language: str = DEFAULT_LANGUAGE) 
         inline_keyboard=[
             [
                 InlineKeyboardButton(
-                    text=texts.t('SAVED_CARDS_CONFIRM_YES', '✅ Да, отвязать'),
+                    text=texts.t('SAVED_CARDS_CONFIRM_YES'),
                     callback_data=f'confirm_unlink_{card_id}',
                 ),
                 InlineKeyboardButton(
-                    text=texts.t('CANCEL', '❌ Отмена'),
+                    text=texts.t('CANCEL'),
                     callback_data='saved_cards_list',
                 ),
             ]
@@ -2802,7 +2712,7 @@ def get_autopay_period_keyboard(
     texts = get_texts(language)
     keyboard = []
 
-    default_label = texts.t('AUTOPAY_PERIOD_DEFAULT_BUTTON', '⚙️ По умолчанию (самый дешёвый)')
+    default_label = texts.t('AUTOPAY_PERIOD_DEFAULT_BUTTON')
     if current_period is None:
         default_label = f'✅ {default_label}'
     keyboard.append([InlineKeyboardButton(text=default_label, callback_data='autopay_period_default')])
@@ -2835,6 +2745,8 @@ def get_add_traffic_keyboard(
     subscription_end_date: datetime = None,
     discount_percent: int = 0,
     sub_id: int | None = None,
+    *,
+    current_gb: int,
 ) -> InlineKeyboardMarkup:
     from app.config import settings
 
@@ -2861,7 +2773,7 @@ def get_add_traffic_keyboard(
             inline_keyboard=[
                 [
                     InlineKeyboardButton(
-                        text=texts.t('NO_TRAFFIC_PACKAGES', '❌ Нет доступных пакетов'),
+                        text=texts.t('NO_TRAFFIC_PACKAGES'),
                         callback_data='no_traffic_packages',
                     )
                 ],
@@ -2898,7 +2810,7 @@ def get_add_traffic_keyboard(
             else:
                 text += f' (discount {discount_percent}%: -{total_discount // 100}₽)'
 
-        buttons.append([InlineKeyboardButton(text=text, callback_data=f'add_traffic_{gb}')])
+        buttons.append([InlineKeyboardButton(text=text, callback_data=f'add_traffic_{gb}_{current_gb}')])
 
     buttons.append([InlineKeyboardButton(text=texts.BACK, callback_data=back_cb)])
 
@@ -2911,6 +2823,8 @@ def get_add_traffic_keyboard_from_tariff(
     subscription_end_date: datetime = None,
     discount_percent: int = 0,
     sub_id: int | None = None,
+    *,
+    current_gb: int,
 ) -> InlineKeyboardMarkup:
     """
     Клавиатура для докупки трафика из настроек тарифа.
@@ -2921,6 +2835,7 @@ def get_add_traffic_keyboard_from_tariff(
         subscription_end_date: Дата окончания подписки для расчета цены
         discount_percent: Процент скидки
         sub_id: ID подписки для формирования обратной ссылки в multi-tariff режиме
+        current_gb: Лимит на экране: после покупки он другой, и повторное нажатие не списывает снова
     """
     texts = get_texts(language)
     language_code = (language or DEFAULT_LANGUAGE).split('-')[0].lower()
@@ -2932,7 +2847,7 @@ def get_add_traffic_keyboard_from_tariff(
             inline_keyboard=[
                 [
                     InlineKeyboardButton(
-                        text=texts.t('NO_TRAFFIC_PACKAGES', '❌ Нет доступных пакетов'),
+                        text=texts.t('NO_TRAFFIC_PACKAGES'),
                         callback_data='no_traffic_packages',
                     )
                 ],
@@ -2966,7 +2881,7 @@ def get_add_traffic_keyboard_from_tariff(
             else:
                 text += f' (discount {discount_percent}%: -{discount_value // 100}₽)'
 
-        buttons.append([InlineKeyboardButton(text=text, callback_data=f'add_traffic_{gb}')])
+        buttons.append([InlineKeyboardButton(text=text, callback_data=f'add_traffic_{gb}_{current_gb}')])
 
     buttons.append([InlineKeyboardButton(text=texts.BACK, callback_data=back_cb)])
 
@@ -3084,7 +2999,7 @@ def get_confirm_change_devices_keyboard(
         inline_keyboard=[
             [
                 InlineKeyboardButton(
-                    text=texts.t('CONFIRM_CHANGE_BUTTON', '✅ Подтвердить изменение'),
+                    text=texts.t('CONFIRM_CHANGE_BUTTON'),
                     callback_data=f'confirm_change_devices_{new_devices_count}_{price}',
                 )
             ],
@@ -3112,7 +3027,7 @@ def get_reset_traffic_confirm_keyboard(
         buttons.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('RESET_TRAFFIC_PRICE_BUTTON', '').format(price=settings.format_price(price_kopeks)),
+                    text=texts.t('RESET_TRAFFIC_PRICE_BUTTON').format(price=settings.format_price(price_kopeks)),
                     callback_data='confirm_reset_traffic',
                 )
             ]
@@ -3122,7 +3037,7 @@ def get_reset_traffic_confirm_keyboard(
         buttons.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('TOPUP_BALANCE_BUTTON', '💳 Пополнить баланс'),
+                    text=texts.t('TOPUP_BALANCE_BUTTON'),
                     callback_data='balance_topup',
                 )
             ]
@@ -3268,7 +3183,7 @@ def get_device_selection_keyboard(
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('SHOW_SUBSCRIPTION_LINK', '📋 Показать ссылку подписки'),
+                    text=texts.t('SHOW_SUBSCRIPTION_LINK'),
                     callback_data=_osl_cb,
                 )
             ]
@@ -3348,7 +3263,7 @@ def get_connection_guide_keyboard(
                     keyboard.append(
                         [
                             InlineKeyboardButton(
-                                text=texts.t('CONNECT_BUTTON', '🔗 Подключиться'),
+                                text=texts.t('CONNECT_BUTTON'),
                                 url=final_url,
                                 style='success',
                             )
@@ -3363,7 +3278,7 @@ def get_connection_guide_keyboard(
                     keyboard.append(
                         [
                             InlineKeyboardButton(
-                                text=texts.t('CONNECT_BUTTON', '🔗 Подключиться'),
+                                text=texts.t('CONNECT_BUTTON'),
                                 callback_data=_osl_cb,
                                 style='success',
                             )
@@ -3373,7 +3288,7 @@ def get_connection_guide_keyboard(
                     keyboard.append(
                         [
                             InlineKeyboardButton(
-                                text=texts.t('CONNECT_BUTTON', '🔗 Подключиться'),
+                                text=texts.t('CONNECT_BUTTON'),
                                 url=subscription_url,
                                 style='success',
                             )
@@ -3395,7 +3310,7 @@ def get_connection_guide_keyboard(
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('OTHER_APPS_BUTTON', '📋 Другие приложения'),
+                    text=texts.t('OTHER_APPS_BUTTON'),
                     callback_data=f'app_list_{device_type}',
                 )
             ]
@@ -3408,11 +3323,11 @@ def get_connection_guide_keyboard(
         [
             [
                 InlineKeyboardButton(
-                    text=texts.t('CHOOSE_ANOTHER_DEVICE', '📱 Выбрать другое устройство'),
+                    text=texts.t('CHOOSE_ANOTHER_DEVICE'),
                     callback_data=_sc_cb,
                 )
             ],
-            [InlineKeyboardButton(text=texts.t('BACK_TO_SUBSCRIPTION', '⬅️ К подписке'), callback_data=back_cb)],
+            [InlineKeyboardButton(text=texts.t('BACK_TO_SUBSCRIPTION'), callback_data=back_cb)],
         ]
     )
 
@@ -3434,15 +3349,11 @@ def get_app_selection_keyboard(device_type: str, apps: list, language: str = DEF
         [
             [
                 InlineKeyboardButton(
-                    text=texts.t('CHOOSE_ANOTHER_DEVICE', '📱 Выбрать другое устройство'),
+                    text=texts.t('CHOOSE_ANOTHER_DEVICE'),
                     callback_data='subscription_connect',
                 )
             ],
-            [
-                InlineKeyboardButton(
-                    text=texts.t('BACK_TO_SUBSCRIPTION', '⬅️ К подписке'), callback_data='menu_subscription'
-                )
-            ],
+            [InlineKeyboardButton(text=texts.t('BACK_TO_SUBSCRIPTION'), callback_data='menu_subscription')],
         ]
     )
 
@@ -3467,7 +3378,8 @@ def get_specific_app_keyboard(
     )
 
 
-def get_extend_subscription_keyboard_with_prices(language: str, prices: dict) -> InlineKeyboardMarkup:
+def get_extend_subscription_keyboard_with_prices(language: str, prices: dict, paid_until: int) -> InlineKeyboardMarkup:
+    """``paid_until`` — срок подписки на момент показа: по нему повторное нажатие отличают от нового."""
     texts = get_texts(language)
     keyboard = []
 
@@ -3509,7 +3421,7 @@ def get_extend_subscription_keyboard_with_prices(language: str, prices: dict) ->
             add_exclamation=False,
         )
 
-        keyboard.append([InlineKeyboardButton(text=button_text, callback_data=f'extend_period_{days}')])
+        keyboard.append([InlineKeyboardButton(text=button_text, callback_data=f'extend_period_{days}_{paid_until}')])
 
     keyboard.append([InlineKeyboardButton(text=texts.BACK, callback_data='menu_subscription')])
 
@@ -3527,14 +3439,14 @@ def get_cryptobot_payment_keyboard(
     texts = get_texts(language)
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text=texts.t('PAY_WITH_COINS_BUTTON', '🪙 Оплатить'), url=bot_invoice_url)],
+            [InlineKeyboardButton(text=texts.t('PAY_WITH_COINS_BUTTON'), url=bot_invoice_url)],
             [
                 InlineKeyboardButton(
-                    text=texts.t('CHECK_STATUS_BUTTON', '📊 Проверить статус'),
+                    text=texts.t('CHECK_STATUS_BUTTON'),
                     callback_data=f'check_cryptobot_{local_payment_id}',
                 )
             ],
-            [InlineKeyboardButton(text=texts.t('MY_BALANCE_BUTTON', '💰 Мой баланс'), callback_data='menu_balance')],
+            [InlineKeyboardButton(text=texts.t('MY_BALANCE_BUTTON'), callback_data='menu_balance')],
         ]
     )
 
@@ -3568,7 +3480,7 @@ def get_devices_management_keyboard(
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('DEVICE_RENAME_BUTTON', '✏️'),
+                    text=texts.t('DEVICE_RENAME_BUTTON'),
                     callback_data=f'device_rename_{i}_{pagination.page}',
                 ),
                 InlineKeyboardButton(text=f'🔄 {device_info}', callback_data=f'reset_device_{i}_{pagination.page}'),
@@ -3581,7 +3493,7 @@ def get_devices_management_keyboard(
         if pagination.has_prev:
             nav_row.append(
                 InlineKeyboardButton(
-                    text=texts.t('PAGINATION_PREV', '⬅️'), callback_data=f'devices_page_{pagination.prev_page}'
+                    text=texts.t('PAGINATION_PREV'), callback_data=f'devices_page_{pagination.prev_page}'
                 )
             )
 
@@ -3592,7 +3504,7 @@ def get_devices_management_keyboard(
         if pagination.has_next:
             nav_row.append(
                 InlineKeyboardButton(
-                    text=texts.t('PAGINATION_NEXT', '➡️'), callback_data=f'devices_page_{pagination.next_page}'
+                    text=texts.t('PAGINATION_NEXT'), callback_data=f'devices_page_{pagination.next_page}'
                 )
             )
 
@@ -3601,7 +3513,7 @@ def get_devices_management_keyboard(
     keyboard.append(
         [
             InlineKeyboardButton(
-                text=texts.t('RESET_ALL_DEVICES_BUTTON', '🔄 Сбросить все устройства'),
+                text=texts.t('RESET_ALL_DEVICES_BUTTON'),
                 callback_data='reset_all_devices',
             )
         ]
@@ -3638,7 +3550,7 @@ def get_updated_subscription_settings_keyboard(
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('ADD_COUNTRIES_BUTTON', '🌐 Добавить страны'),
+                    text=texts.t('ADD_COUNTRIES_BUTTON'),
                     callback_data='subscription_add_countries',
                 )
             ]
@@ -3648,7 +3560,7 @@ def get_updated_subscription_settings_keyboard(
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('RESET_TRAFFIC_BUTTON', '🔄 Сбросить трафик'),
+                    text=texts.t('RESET_TRAFFIC_BUTTON'),
                     callback_data='subscription_reset_traffic',
                 )
             ]
@@ -3656,7 +3568,7 @@ def get_updated_subscription_settings_keyboard(
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('SWITCH_TRAFFIC_BUTTON', '🔄 Переключить трафик'),
+                    text=texts.t('SWITCH_TRAFFIC_BUTTON'),
                     callback_data='subscription_switch_traffic',
                 )
             ]
@@ -3669,7 +3581,7 @@ def get_updated_subscription_settings_keyboard(
             keyboard.append(
                 [
                     InlineKeyboardButton(
-                        text=texts.t('CHANGE_DEVICES_BUTTON', '📱 Изменить устройства'),
+                        text=texts.t('CHANGE_DEVICES_BUTTON'),
                         callback_data='subscription_change_devices',
                     )
                 ]
@@ -3678,7 +3590,7 @@ def get_updated_subscription_settings_keyboard(
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('CHANGE_DEVICES_BUTTON', '📱 Изменить устройства'),
+                    text=texts.t('CHANGE_DEVICES_BUTTON'),
                     callback_data='subscription_change_devices',
                 )
             ]
@@ -3687,7 +3599,7 @@ def get_updated_subscription_settings_keyboard(
     keyboard.append(
         [
             InlineKeyboardButton(
-                text=texts.t('MANAGE_DEVICES_BUTTON', '🔧 Управление устройствами'),
+                text=texts.t('MANAGE_DEVICES_BUTTON'),
                 callback_data='subscription_manage_devices',
             )
         ]
@@ -3697,7 +3609,7 @@ def get_updated_subscription_settings_keyboard(
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('SUBSCRIPTION_REVOKE_BTN', '🔄 Перевыпустить подписку'),
+                    text=texts.t('SUBSCRIPTION_REVOKE_BTN'),
                     callback_data='subscription_revoke',
                 )
             ]
@@ -3717,7 +3629,7 @@ def get_device_reset_confirm_keyboard(
         inline_keyboard=[
             [
                 InlineKeyboardButton(
-                    text=texts.t('RESET_DEVICE_CONFIRM_BUTTON', '✅ Да, сбросить это устройство'),
+                    text=texts.t('RESET_DEVICE_CONFIRM_BUTTON'),
                     callback_data=f'confirm_reset_device_{device_index}_{page}',
                 )
             ],
@@ -3733,21 +3645,17 @@ def get_device_management_help_keyboard(language: str = DEFAULT_LANGUAGE) -> Inl
         inline_keyboard=[
             [
                 InlineKeyboardButton(
-                    text=texts.t('DEVICE_CONNECTION_HELP', '❓ Как подключить устройство заново?'),
+                    text=texts.t('DEVICE_CONNECTION_HELP'),
                     callback_data='device_connection_help',
                 )
             ],
             [
                 InlineKeyboardButton(
-                    text=texts.t('MANAGE_DEVICES_BUTTON', '🔧 Управление устройствами'),
+                    text=texts.t('MANAGE_DEVICES_BUTTON'),
                     callback_data='subscription_manage_devices',
                 )
             ],
-            [
-                InlineKeyboardButton(
-                    text=texts.t('BACK_TO_SUBSCRIPTION', '⬅️ К подписке'), callback_data='menu_subscription'
-                )
-            ],
+            [InlineKeyboardButton(text=texts.t('BACK_TO_SUBSCRIPTION'), callback_data='menu_subscription')],
         ]
     )
 
@@ -3761,7 +3669,7 @@ def get_ticket_cancel_keyboard(language: str = DEFAULT_LANGUAGE) -> InlineKeyboa
         inline_keyboard=[
             [
                 InlineKeyboardButton(
-                    text=texts.t('CANCEL_TICKET_CREATION', '❌ Отменить создание тикета'),
+                    text=texts.t('CANCEL_TICKET_CREATION'),
                     callback_data='cancel_ticket_creation',
                 )
             ]
@@ -3795,18 +3703,14 @@ def get_my_tickets_keyboard(
 
         if current_page > 1:
             nav_row.append(
-                InlineKeyboardButton(
-                    text=texts.t('PAGINATION_PREV', '⬅️'), callback_data=f'{page_prefix}{current_page - 1}'
-                )
+                InlineKeyboardButton(text=texts.t('PAGINATION_PREV'), callback_data=f'{page_prefix}{current_page - 1}')
             )
 
         nav_row.append(InlineKeyboardButton(text=f'{current_page}/{total_pages}', callback_data='current_page'))
 
         if current_page < total_pages:
             nav_row.append(
-                InlineKeyboardButton(
-                    text=texts.t('PAGINATION_NEXT', '➡️'), callback_data=f'{page_prefix}{current_page + 1}'
-                )
+                InlineKeyboardButton(text=texts.t('PAGINATION_NEXT'), callback_data=f'{page_prefix}{current_page + 1}')
             )
 
         keyboard.append(nav_row)
@@ -3824,21 +3728,11 @@ def get_ticket_view_keyboard(
 
     if not is_closed:
         keyboard.append(
-            [
-                InlineKeyboardButton(
-                    text=texts.t('REPLY_TO_TICKET', '💬 Ответить'), callback_data=f'reply_ticket_{ticket_id}'
-                )
-            ]
+            [InlineKeyboardButton(text=texts.t('REPLY_TO_TICKET'), callback_data=f'reply_ticket_{ticket_id}')]
         )
 
     if not is_closed:
-        keyboard.append(
-            [
-                InlineKeyboardButton(
-                    text=texts.t('CLOSE_TICKET', '🔒 Закрыть тикет'), callback_data=f'close_ticket_{ticket_id}'
-                )
-            ]
-        )
+        keyboard.append([InlineKeyboardButton(text=texts.t('CLOSE_TICKET'), callback_data=f'close_ticket_{ticket_id}')])
 
     keyboard.append([InlineKeyboardButton(text=texts.BACK, callback_data='my_tickets')])
 
@@ -3848,13 +3742,7 @@ def get_ticket_view_keyboard(
 def get_ticket_reply_cancel_keyboard(language: str = DEFAULT_LANGUAGE) -> InlineKeyboardMarkup:
     texts = get_texts(language)
     return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [
-                InlineKeyboardButton(
-                    text=texts.t('CANCEL_REPLY', '❌ Отменить ответ'), callback_data='cancel_ticket_reply'
-                )
-            ]
-        ]
+        inline_keyboard=[[InlineKeyboardButton(text=texts.t('CANCEL_REPLY'), callback_data='cancel_ticket_reply')]]
     )
 
 
@@ -3904,31 +3792,23 @@ def get_admin_tickets_keyboard(
 
     # Scope switcher
     switch_row = []
-    switch_row.append(
-        InlineKeyboardButton(text=texts.t('OPEN_TICKETS', '🔴 Открытые'), callback_data='admin_tickets_scope_open')
-    )
-    switch_row.append(
-        InlineKeyboardButton(text=texts.t('CLOSED_TICKETS', '🟢 Закрытые'), callback_data='admin_tickets_scope_closed')
-    )
+    switch_row.append(InlineKeyboardButton(text=texts.t('OPEN_TICKETS'), callback_data='admin_tickets_scope_open'))
+    switch_row.append(InlineKeyboardButton(text=texts.t('CLOSED_TICKETS'), callback_data='admin_tickets_scope_closed'))
     keyboard.append(switch_row)
 
     if open_rows and scope in ('all', 'open'):
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('ADMIN_CLOSE_ALL_OPEN_TICKETS', '🔒 Закрыть все открытые'),
+                    text=texts.t('ADMIN_CLOSE_ALL_OPEN_TICKETS'),
                     callback_data='admin_tickets_close_all_open',
                 )
             ]
         )
-        keyboard.append(
-            [InlineKeyboardButton(text=texts.t('OPEN_TICKETS_HEADER', 'Открытые тикеты'), callback_data='noop')]
-        )
+        keyboard.append([InlineKeyboardButton(text=texts.t('OPEN_TICKETS_HEADER'), callback_data='noop')])
         keyboard.extend(open_rows)
     if closed_rows and scope in ('all', 'closed'):
-        keyboard.append(
-            [InlineKeyboardButton(text=texts.t('CLOSED_TICKETS_HEADER', 'Закрытые тикеты'), callback_data='noop')]
-        )
+        keyboard.append([InlineKeyboardButton(text=texts.t('CLOSED_TICKETS_HEADER'), callback_data='noop')])
         keyboard.extend(closed_rows)
 
     # Пагинация
@@ -3938,7 +3818,7 @@ def get_admin_tickets_keyboard(
         if current_page > 1:
             nav_row.append(
                 InlineKeyboardButton(
-                    text=texts.t('PAGINATION_PREV', '⬅️'), callback_data=f'admin_tickets_page_{scope}_{current_page - 1}'
+                    text=texts.t('PAGINATION_PREV'), callback_data=f'admin_tickets_page_{scope}_{current_page - 1}'
                 )
             )
 
@@ -3947,7 +3827,7 @@ def get_admin_tickets_keyboard(
         if current_page < total_pages:
             nav_row.append(
                 InlineKeyboardButton(
-                    text=texts.t('PAGINATION_NEXT', '➡️'), callback_data=f'admin_tickets_page_{scope}_{current_page + 1}'
+                    text=texts.t('PAGINATION_NEXT'), callback_data=f'admin_tickets_page_{scope}_{current_page + 1}'
                 )
             )
 
@@ -3966,40 +3846,28 @@ def get_admin_ticket_view_keyboard(
 
     if not is_closed:
         keyboard.append(
-            [
-                InlineKeyboardButton(
-                    text=texts.t('REPLY_TO_TICKET', '💬 Ответить'), callback_data=f'admin_reply_ticket_{ticket_id}'
-                )
-            ]
+            [InlineKeyboardButton(text=texts.t('REPLY_TO_TICKET'), callback_data=f'admin_reply_ticket_{ticket_id}')]
         )
 
     if not is_closed:
         keyboard.append(
-            [
-                InlineKeyboardButton(
-                    text=texts.t('CLOSE_TICKET', '🔒 Закрыть тикет'), callback_data=f'admin_close_ticket_{ticket_id}'
-                )
-            ]
+            [InlineKeyboardButton(text=texts.t('CLOSE_TICKET'), callback_data=f'admin_close_ticket_{ticket_id}')]
         )
 
     # Блок-контролы: когда не заблокирован — показать два варианта, когда заблокирован — только "Разблокировать"
     if is_user_blocked:
         keyboard.append(
-            [
-                InlineKeyboardButton(
-                    text=texts.t('UNBLOCK', '✅ Разблокировать'), callback_data=f'admin_unblock_user_ticket_{ticket_id}'
-                )
-            ]
+            [InlineKeyboardButton(text=texts.t('UNBLOCK'), callback_data=f'admin_unblock_user_ticket_{ticket_id}')]
         )
     else:
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('BLOCK_FOREVER', '🚫 Заблокировать'),
+                    text=texts.t('BLOCK_FOREVER'),
                     callback_data=f'admin_block_user_perm_ticket_{ticket_id}',
                 ),
                 InlineKeyboardButton(
-                    text=texts.t('BLOCK_BY_TIME', '⏳ Блок по времени'),
+                    text=texts.t('BLOCK_BY_TIME'),
                     callback_data=f'admin_block_user_ticket_{ticket_id}',
                 ),
             ]
@@ -4100,7 +3968,7 @@ def get_ticket_notification_keyboard(
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('REPLY_TO_TICKET', '💬 Ответить'),
+                    text=texts.t('REPLY_TO_TICKET'),
                     callback_data=f'admin_reply_ticket_{ticket_id}',
                 )
             ]
@@ -4110,7 +3978,7 @@ def get_ticket_notification_keyboard(
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('CLOSE_TICKET', '🔒 Закрыть тикет'),
+                    text=texts.t('CLOSE_TICKET'),
                     callback_data=f'admin_close_ticket_{ticket_id}',
                 )
             ]
@@ -4121,7 +3989,7 @@ def get_ticket_notification_keyboard(
         keyboard.append(
             [
                 InlineKeyboardButton(
-                    text=texts.t('UNBLOCK', '✅ Разблокировать'),
+                    text=texts.t('UNBLOCK'),
                     callback_data=f'admin_unblock_user_ticket_{ticket_id}',
                 )
             ]
@@ -4131,14 +3999,14 @@ def get_ticket_notification_keyboard(
         # «Блок по времени» запускает FSM → только при fsm_enabled.
         block_row = [
             InlineKeyboardButton(
-                text=texts.t('BLOCK_FOREVER', '🚫 Заблокировать'),
+                text=texts.t('BLOCK_FOREVER'),
                 callback_data=f'admin_block_user_perm_ticket_{ticket_id}',
             )
         ]
         if fsm_enabled:
             block_row.append(
                 InlineKeyboardButton(
-                    text=texts.t('BLOCK_BY_TIME', '⏳ Блок по времени'),
+                    text=texts.t('BLOCK_BY_TIME'),
                     callback_data=f'admin_block_user_ticket_{ticket_id}',
                 )
             )
@@ -4151,11 +4019,7 @@ def get_admin_ticket_reply_cancel_keyboard(language: str = DEFAULT_LANGUAGE) -> 
     texts = get_texts(language)
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [
-                InlineKeyboardButton(
-                    text=texts.t('CANCEL_REPLY', '❌ Отменить ответ'), callback_data='cancel_admin_ticket_reply'
-                )
-            ]
+            [InlineKeyboardButton(text=texts.t('CANCEL_REPLY'), callback_data='cancel_admin_ticket_reply')]
         ]
     )
 
