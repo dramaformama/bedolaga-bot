@@ -483,6 +483,13 @@ class RemnaWaveAPI:
                 return
             await asyncio.sleep(cls._request_times[0] + PACE_WINDOW_SECONDS - now)
 
+    @staticmethod
+    def _normalize_optional_str(value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
+
     def __init__(
         self,
         base_url: str,
@@ -493,13 +500,13 @@ class RemnaWaveAPI:
         caddy_token: str | None = None,
         auth_type: str = 'api_key',
     ):
-        self.base_url = base_url.rstrip('/')
-        self.api_key = api_key
-        self.secret_key = secret_key
-        self.username = username
-        self.password = password
-        self.caddy_token = caddy_token
-        self.auth_type = auth_type.lower() if auth_type else 'api_key'
+        self.base_url = (base_url or '').strip().rstrip('/')
+        self.api_key = (api_key or '').strip()
+        self.secret_key = self._normalize_optional_str(secret_key)
+        self.username = self._normalize_optional_str(username)
+        self.password = self._normalize_optional_str(password)
+        self.caddy_token = self._normalize_optional_str(caddy_token)
+        self.auth_type = (auth_type or 'api_key').strip().lower() or 'api_key'
         self.session: aiohttp.ClientSession | None = None
         self.authenticated = False
 

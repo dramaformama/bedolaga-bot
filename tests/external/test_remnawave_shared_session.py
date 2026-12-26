@@ -50,6 +50,37 @@ async def test_consecutive_contexts_share_one_open_session():
     await RemnaWaveAPI.close_shared_sessions()
 
 
+async def test_empty_string_and_none_credentials_share_one_session():
+    """RemnaWaveService шлёт '' из .env, а maintenance/subscription — None; сессия должна быть общей."""
+    raw_env_client = RemnaWaveAPI(
+        base_url='http://panel.local/',
+        api_key=' key ',
+        secret_key='',
+        username='  ',
+        password='',
+        caddy_token='',
+        auth_type=' API_KEY ',
+    )
+    normalized_client = RemnaWaveAPI(
+        base_url='http://panel.local',
+        api_key='key',
+        secret_key=None,
+        username=None,
+        password=None,
+        caddy_token=None,
+        auth_type='api_key',
+    )
+
+    async with raw_env_client as sync_api:
+        sync_session = sync_api.session
+        async with normalized_client as maint_api:
+            assert maint_api.session is sync_session
+        # Фоновый вход с None-полями не должен закрыть сессию активной синхронизации.
+        assert sync_session is not None and not sync_session.closed
+
+    await RemnaWaveAPI.close_shared_sessions()
+
+
 async def test_closed_session_is_rebuilt_on_next_enter():
     async with _api() as first:
         session = first.session
